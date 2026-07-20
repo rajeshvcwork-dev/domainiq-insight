@@ -76,7 +76,7 @@ const SECURITY_HEADER_KEYS = [
   "permissions-policy",
 ];
 
-async function probeHttp(domain: string) {
+async function probeHttp(domain: string): Promise<DomainSignals["http"]> {
   const attempts = [`https://${domain}`, `http://${domain}`];
   for (const url of attempts) {
     try {
