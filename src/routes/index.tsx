@@ -1,11 +1,25 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
-import { useState, type FormEvent } from "react";
+import { useState, useEffect, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowRight, Loader2, Shield, LineChart, Sparkles, Globe2, Gauge, History } from "lucide-react";
+import {
+  ArrowRight,
+  Loader2,
+  Shield,
+  LineChart,
+  Sparkles,
+  Globe2,
+  Gauge,
+  History,
+  Coins,
+  User,
+  ShieldCheck,
+} from "lucide-react";
 
-import { analyzeDomain, type AnalysisResult } from "@/lib/analyze.functions";
+import { analyzeDomain, analyzeDomainPreview, type AnalysisResult } from "@/lib/analyze.functions";
+import { getMyAccount } from "@/lib/payments.functions";
 import { ReportView } from "@/components/report-view";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -19,7 +33,8 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "DomainIQ AI — AI-Powered Domain Due Diligence" },
       {
         property: "og:description",
-        content: "Enter any domain. DomainIQ AI runs seven intelligence agents — registration, history, SEO, security, brand, technical, valuation — and delivers an investment-grade report in seconds.",
+        content:
+          "Enter any domain. DomainIQ AI runs seven intelligence agents — registration, history, SEO, security, brand, technical, valuation — and delivers an investment-grade report in seconds.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -29,12 +44,84 @@ export const Route = createFileRoute("/")({
 
 const EXAMPLES = ["stripe.com", "vercel.com", "openai.com", "linear.app"];
 
+type SessionState = {
+  loading: boolean;
+  userEmail: string | null;
+  credits: number;
+  status: string;
+  isAdmin: boolean;
+};
+
 function Home() {
   const analyze = useServerFn(analyzeDomain);
+  const analyzePreview = useServerFn(analyzeDomainPreview);
+  const fetchAccount = useServerFn(getMyAccount);
+  const navigate = useNavigate();
   const [domain, setDomain] = useState("");
+  const [session, setSession] = useState<SessionState>({
+    loading: true,
+    userEmail: null,
+    credits: 0,
+    status: "pending_payment",
+    isAdmin: false,
+  });
+
+  async function refreshSession() {
+    const { data } = await supabase.auth.getSession();
+    if (!data.session) {
+      setSession({ loading: false, userEmail: null, credits: 0, status: "guest", isAdmin: false });
+      return;
+    }
+    try {
+      const acc = await fetchAccount();
+      setSession({
+        loading: false,
+        userEmail: acc.profile?.email ?? data.session.user.email ?? null,
+        credits: acc.profile?.credits ?? 0,
+        status: acc.profile?.status ?? "pending_payment",
+        isAdmin: acc.roles.includes("admin"),
+      });
+    } catch {
+      setSession({
+        loading: false,
+        userEmail: data.session.user.email ?? null,
+        credits: 0,
+        status: "pending_payment",
+        isAdmin: false,
+      });
+    }
+  }
+
+  useEffect(() => {
+    refreshSession();
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+        refreshSession();
+      }
+    });
+    return () => sub.subscription.unsubscribe();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const mutation = useMutation<AnalysisResult, Error, string>({
-    mutationFn: async (d) => analyze({ data: { domain: d } }),
+    mutationFn: async (d) => {
+      if (session.userEmail) {
+        if (session.status !== "active" && !session.isAdmin) {
+          navigate({ to: "/checkout" });
+          throw new Error("Please activate your account to continue.");
+        }
+        return analyze({ data: { domain: d } });
+      }
+      return analyzePreview({ data: { domain: d } });
+    },
+    onSuccess: () => {
+      if (session.userEmail) refreshSession();
+    },
+    onError: (err) => {
+      if (err.message === "PAYMENT_REQUIRED" || err.message === "INSUFFICIENT_CREDITS") {
+        navigate({ to: "/checkout" });
+      }
+    },
   });
 
   function onSubmit(e: FormEvent) {
@@ -46,13 +133,19 @@ function Home() {
 
   return (
     <div className="min-h-screen">
-      <Header />
+      <Header session={session} />
 
       <main className="mx-auto max-w-6xl px-6 pb-24 pt-12 md:pt-20">
         <section className="text-center">
           <div className="mx-auto mb-6 inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground backdrop-blur">
             <Sparkles className="h-3.5 w-3.5 text-primary" />
-            7 AI agents · structured analysis · investment scoring
+            {session.userEmail
+              ? session.isAdmin
+                ? "Admin · unlimited analyses"
+                : session.status === "active"
+                  ? `${session.credits} credits · 1 credit per report`
+                  : "Complete activation to unlock full reports"
+              : "1 free preview · then ₹199 for 500 reports"}
           </div>
           <h1 className="font-display text-4xl font-semibold tracking-tight md:text-6xl">
             AI-powered <span className="text-gradient-brand">domain due diligence</span>
@@ -113,7 +206,14 @@ function Home() {
 
           {mutation.isError && (
             <p className="mx-auto mt-6 max-w-xl rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground">
-              {mutation.error.message}
+              {mutation.error.message.includes("Free preview")
+                ? "Free preview used. "
+                : mutation.error.message + " "}
+              {!session.userEmail && (
+                <Link to="/auth" className="font-semibold underline">
+                  Sign up to continue →
+                </Link>
+              )}
             </p>
           )}
         </section>
@@ -151,28 +251,56 @@ function Home() {
   );
 }
 
-function Header() {
+function Header({ session }: { session: SessionState }) {
   return (
     <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-      <div className="flex items-center gap-2">
+      <Link to="/" className="flex items-center gap-2">
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-brand">
           <Gauge className="h-4 w-4 text-primary-foreground" />
         </div>
         <span className="font-display text-lg font-semibold tracking-tight">
           Domain<span className="text-gradient-brand">IQ</span>
         </span>
-      </div>
+      </Link>
       <nav className="hidden gap-6 text-sm text-muted-foreground md:flex">
         <a href="#" className="transition hover:text-foreground">Product</a>
         <a href="#" className="transition hover:text-foreground">Pricing</a>
         <a href="#" className="transition hover:text-foreground">API</a>
       </nav>
-      <a
-        href="#"
-        className="rounded-lg border border-border bg-card/60 px-3 py-1.5 text-sm text-foreground/80 backdrop-blur transition hover:border-primary/60"
-      >
-        Sign in
-      </a>
+      <div className="flex items-center gap-2">
+        {session.loading ? (
+          <div className="h-8 w-24 animate-pulse rounded-lg bg-card/60" />
+        ) : session.userEmail ? (
+          <>
+            {session.isAdmin ? (
+              <Link
+                to="/admin"
+                className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" /> Admin
+              </Link>
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-lg border border-border bg-card/60 px-3 py-1.5 text-xs">
+                <Coins className="h-3.5 w-3.5 text-primary" /> {session.credits}
+              </span>
+            )}
+            <Link
+              to="/account"
+              className="inline-flex items-center gap-1 rounded-lg border border-border bg-card/60 px-3 py-1.5 text-sm hover:border-primary/60"
+            >
+              <User className="h-3.5 w-3.5" />
+              <span className="hidden max-w-[140px] truncate md:inline">{session.userEmail}</span>
+            </Link>
+          </>
+        ) : (
+          <Link
+            to="/auth"
+            className="rounded-lg border border-border bg-card/60 px-3 py-1.5 text-sm text-foreground/80 backdrop-blur transition hover:border-primary/60"
+          >
+            Sign in
+          </Link>
+        )}
+      </div>
     </header>
   );
 }
