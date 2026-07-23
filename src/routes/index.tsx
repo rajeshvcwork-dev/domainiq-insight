@@ -19,7 +19,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "DomainIQ AI — AI-Powered Domain Due Diligence" },
       {
         property: "og:description",
-        content: "Multi-agent AI analysis and valuation for any domain, in seconds.",
+        content: "Enter any domain. DomainIQ AI runs seven intelligence agents — registration, history, SEO, security, brand, technical, valuation — and delivers an investment-grade report in seconds.",
       },
       { property: "og:type", content: "website" },
     ],

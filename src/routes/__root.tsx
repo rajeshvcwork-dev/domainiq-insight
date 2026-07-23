@@ -81,15 +81,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "Multi-agent AI analysis and valuation for any domain — registration, history, SEO, security, brand, tech, and price range in seconds.",
+          "Enter any domain. DomainIQ AI runs seven intelligence agents — registration, history, SEO, security, brand, technical, valuation — and delivers an investment-grade report in seconds.",
       },
       { property: "og:title", content: "DomainIQ AI — AI-Powered Domain Due Diligence" },
       {
         property: "og:description",
-        content: "Multi-agent AI analysis and valuation for any domain.",
+        content: "Enter any domain. DomainIQ AI runs seven intelligence agents — registration, history, SEO, security, brand, technical, valuation — and delivers an investment-grade report in seconds.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "DomainIQ AI — AI-Powered Domain Due Diligence" },
+      { name: "twitter:description", content: "Enter any domain. DomainIQ AI runs seven intelligence agents — registration, history, SEO, security, brand, technical, valuation — and delivers an investment-grade report in seconds." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/6a65c6c8-6caf-4eae-836a-52ea33b9fe66" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/6a65c6c8-6caf-4eae-836a-52ea33b9fe66" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
