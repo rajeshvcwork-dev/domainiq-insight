@@ -240,15 +240,12 @@ function Home() {
           </section>
         )}
 
-        {mutation.isPending && <LoadingSkeleton />}
+        {mutation.isPending && <AnalyzingLoader domain={domain} />}
 
         {mutation.data && <ReportView result={mutation.data} />}
       </main>
 
-      <footer className="border-t border-border/60 py-10 text-center text-xs text-muted-foreground">
-        DomainIQ AI · Analysis powered by Lovable AI. Free-tier data sources — WHOIS, Semrush &
-        trademark providers plug in via the same interface.
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
@@ -265,9 +262,9 @@ function Header({ session }: { session: SessionState }) {
         </span>
       </Link>
       <nav className="hidden gap-6 text-sm text-muted-foreground md:flex">
-        <a href="#" className="transition hover:text-foreground">Product</a>
-        <a href="#" className="transition hover:text-foreground">Pricing</a>
-        <a href="#" className="transition hover:text-foreground">API</a>
+        <Link to="/pricing" className="transition hover:text-foreground">Pricing</Link>
+        <Link to="/expired-domain-checker" className="transition hover:text-foreground">Expired Domains</Link>
+        <Link to="/domain-valuation" className="transition hover:text-foreground">Valuation</Link>
       </nav>
       <div className="flex items-center gap-2">
         {session.loading ? (
