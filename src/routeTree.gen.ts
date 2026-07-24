@@ -9,6 +9,17 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as RefundRouteImport } from './routes/refund'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as IsExpiredDomainWorthBuyingRouteImport } from './routes/is-expired-domain-worth-buying'
+import { Route as ExpiredDomainCheckerRouteImport } from './routes/expired-domain-checker'
+import { Route as DomainValuationRouteImport } from './routes/domain-valuation'
+import { Route as DomainHistoryRouteImport } from './routes/domain-history'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CancellationRouteImport } from './routes/cancellation'
+import { Route as BacklinkCheckerRouteImport } from './routes/backlink-checker'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
@@ -20,6 +31,62 @@ import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authen
 import { Route as AuthenticatedAdminPaymentsRouteImport } from './routes/_authenticated/admin.payments'
 import { Route as ApiPublicRazorpayWebhookRouteImport } from './routes/api/public/razorpay/webhook'
 
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RefundRoute = RefundRouteImport.update({
+  id: '/refund',
+  path: '/refund',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IsExpiredDomainWorthBuyingRoute =
+  IsExpiredDomainWorthBuyingRouteImport.update({
+    id: '/is-expired-domain-worth-buying',
+    path: '/is-expired-domain-worth-buying',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ExpiredDomainCheckerRoute = ExpiredDomainCheckerRouteImport.update({
+  id: '/expired-domain-checker',
+  path: '/expired-domain-checker',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DomainValuationRoute = DomainValuationRouteImport.update({
+  id: '/domain-valuation',
+  path: '/domain-valuation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DomainHistoryRoute = DomainHistoryRouteImport.update({
+  id: '/domain-history',
+  path: '/domain-history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CancellationRoute = CancellationRouteImport.update({
+  id: '/cancellation',
+  path: '/cancellation',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BacklinkCheckerRoute = BacklinkCheckerRouteImport.update({
+  id: '/backlink-checker',
+  path: '/backlink-checker',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -76,6 +143,17 @@ const ApiPublicRazorpayWebhookRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/backlink-checker': typeof BacklinkCheckerRoute
+  '/cancellation': typeof CancellationRoute
+  '/contact': typeof ContactRoute
+  '/domain-history': typeof DomainHistoryRoute
+  '/domain-valuation': typeof DomainValuationRoute
+  '/expired-domain-checker': typeof ExpiredDomainCheckerRoute
+  '/is-expired-domain-worth-buying': typeof IsExpiredDomainWorthBuyingRoute
+  '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund': typeof RefundRoute
+  '/terms': typeof TermsRoute
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/checkout': typeof AuthenticatedCheckoutRoute
@@ -87,6 +165,17 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/backlink-checker': typeof BacklinkCheckerRoute
+  '/cancellation': typeof CancellationRoute
+  '/contact': typeof ContactRoute
+  '/domain-history': typeof DomainHistoryRoute
+  '/domain-valuation': typeof DomainValuationRoute
+  '/expired-domain-checker': typeof ExpiredDomainCheckerRoute
+  '/is-expired-domain-worth-buying': typeof IsExpiredDomainWorthBuyingRoute
+  '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund': typeof RefundRoute
+  '/terms': typeof TermsRoute
   '/account': typeof AuthenticatedAccountRoute
   '/checkout': typeof AuthenticatedCheckoutRoute
   '/admin/payments': typeof AuthenticatedAdminPaymentsRoute
@@ -99,6 +188,17 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/backlink-checker': typeof BacklinkCheckerRoute
+  '/cancellation': typeof CancellationRoute
+  '/contact': typeof ContactRoute
+  '/domain-history': typeof DomainHistoryRoute
+  '/domain-valuation': typeof DomainValuationRoute
+  '/expired-domain-checker': typeof ExpiredDomainCheckerRoute
+  '/is-expired-domain-worth-buying': typeof IsExpiredDomainWorthBuyingRoute
+  '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
+  '/refund': typeof RefundRoute
+  '/terms': typeof TermsRoute
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/_authenticated/checkout': typeof AuthenticatedCheckoutRoute
@@ -112,6 +212,17 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/backlink-checker'
+    | '/cancellation'
+    | '/contact'
+    | '/domain-history'
+    | '/domain-valuation'
+    | '/expired-domain-checker'
+    | '/is-expired-domain-worth-buying'
+    | '/pricing'
+    | '/privacy'
+    | '/refund'
+    | '/terms'
     | '/account'
     | '/admin'
     | '/checkout'
@@ -123,6 +234,17 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/backlink-checker'
+    | '/cancellation'
+    | '/contact'
+    | '/domain-history'
+    | '/domain-valuation'
+    | '/expired-domain-checker'
+    | '/is-expired-domain-worth-buying'
+    | '/pricing'
+    | '/privacy'
+    | '/refund'
+    | '/terms'
     | '/account'
     | '/checkout'
     | '/admin/payments'
@@ -134,6 +256,17 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/backlink-checker'
+    | '/cancellation'
+    | '/contact'
+    | '/domain-history'
+    | '/domain-valuation'
+    | '/expired-domain-checker'
+    | '/is-expired-domain-worth-buying'
+    | '/pricing'
+    | '/privacy'
+    | '/refund'
+    | '/terms'
     | '/_authenticated/account'
     | '/_authenticated/admin'
     | '/_authenticated/checkout'
@@ -147,11 +280,99 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  BacklinkCheckerRoute: typeof BacklinkCheckerRoute
+  CancellationRoute: typeof CancellationRoute
+  ContactRoute: typeof ContactRoute
+  DomainHistoryRoute: typeof DomainHistoryRoute
+  DomainValuationRoute: typeof DomainValuationRoute
+  ExpiredDomainCheckerRoute: typeof ExpiredDomainCheckerRoute
+  IsExpiredDomainWorthBuyingRoute: typeof IsExpiredDomainWorthBuyingRoute
+  PricingRoute: typeof PricingRoute
+  PrivacyRoute: typeof PrivacyRoute
+  RefundRoute: typeof RefundRoute
+  TermsRoute: typeof TermsRoute
   ApiPublicRazorpayWebhookRoute: typeof ApiPublicRazorpayWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/refund': {
+      id: '/refund'
+      path: '/refund'
+      fullPath: '/refund'
+      preLoaderRoute: typeof RefundRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/is-expired-domain-worth-buying': {
+      id: '/is-expired-domain-worth-buying'
+      path: '/is-expired-domain-worth-buying'
+      fullPath: '/is-expired-domain-worth-buying'
+      preLoaderRoute: typeof IsExpiredDomainWorthBuyingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/expired-domain-checker': {
+      id: '/expired-domain-checker'
+      path: '/expired-domain-checker'
+      fullPath: '/expired-domain-checker'
+      preLoaderRoute: typeof ExpiredDomainCheckerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/domain-valuation': {
+      id: '/domain-valuation'
+      path: '/domain-valuation'
+      fullPath: '/domain-valuation'
+      preLoaderRoute: typeof DomainValuationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/domain-history': {
+      id: '/domain-history'
+      path: '/domain-history'
+      fullPath: '/domain-history'
+      preLoaderRoute: typeof DomainHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cancellation': {
+      id: '/cancellation'
+      path: '/cancellation'
+      fullPath: '/cancellation'
+      preLoaderRoute: typeof CancellationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/backlink-checker': {
+      id: '/backlink-checker'
+      path: '/backlink-checker'
+      fullPath: '/backlink-checker'
+      preLoaderRoute: typeof BacklinkCheckerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -259,6 +480,17 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  BacklinkCheckerRoute: BacklinkCheckerRoute,
+  CancellationRoute: CancellationRoute,
+  ContactRoute: ContactRoute,
+  DomainHistoryRoute: DomainHistoryRoute,
+  DomainValuationRoute: DomainValuationRoute,
+  ExpiredDomainCheckerRoute: ExpiredDomainCheckerRoute,
+  IsExpiredDomainWorthBuyingRoute: IsExpiredDomainWorthBuyingRoute,
+  PricingRoute: PricingRoute,
+  PrivacyRoute: PrivacyRoute,
+  RefundRoute: RefundRoute,
+  TermsRoute: TermsRoute,
   ApiPublicRazorpayWebhookRoute: ApiPublicRazorpayWebhookRoute,
 }
 export const routeTree = rootRouteImport

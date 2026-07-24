@@ -20,6 +20,8 @@ import { analyzeDomain, analyzeDomainPreview, type AnalysisResult } from "@/lib/
 import { getMyAccount } from "@/lib/payments.functions";
 import { ReportView } from "@/components/report-view";
 import { supabase } from "@/integrations/supabase/client";
+import { AnalyzingLoader } from "@/components/analyzing-loader";
+import { SiteFooter } from "@/components/site-chrome";
 
 export const Route = createFileRoute("/")({
   head: () => ({
