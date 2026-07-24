@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /_authenticated/
+Disallow: /api/
+
+Sitemap: https://domainiq-insight.lovable.app/sitemap.xml

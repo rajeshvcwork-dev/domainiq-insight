@@ -20,6 +20,8 @@ import { analyzeDomain, analyzeDomainPreview, type AnalysisResult } from "@/lib/
 import { getMyAccount } from "@/lib/payments.functions";
 import { ReportView } from "@/components/report-view";
 import { supabase } from "@/integrations/supabase/client";
+import { AnalyzingLoader } from "@/components/analyzing-loader";
+import { SiteFooter } from "@/components/site-chrome";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -238,15 +240,12 @@ function Home() {
           </section>
         )}
 
-        {mutation.isPending && <LoadingSkeleton />}
+        {mutation.isPending && <AnalyzingLoader domain={domain} />}
 
         {mutation.data && <ReportView result={mutation.data} />}
       </main>
 
-      <footer className="border-t border-border/60 py-10 text-center text-xs text-muted-foreground">
-        DomainIQ AI · Analysis powered by Lovable AI. Free-tier data sources — WHOIS, Semrush &
-        trademark providers plug in via the same interface.
-      </footer>
+      <SiteFooter />
     </div>
   );
 }
@@ -263,9 +262,9 @@ function Header({ session }: { session: SessionState }) {
         </span>
       </Link>
       <nav className="hidden gap-6 text-sm text-muted-foreground md:flex">
-        <a href="#" className="transition hover:text-foreground">Product</a>
-        <a href="#" className="transition hover:text-foreground">Pricing</a>
-        <a href="#" className="transition hover:text-foreground">API</a>
+        <Link to="/pricing" className="transition hover:text-foreground">Pricing</Link>
+        <Link to="/expired-domain-checker" className="transition hover:text-foreground">Expired Domains</Link>
+        <Link to="/domain-valuation" className="transition hover:text-foreground">Valuation</Link>
       </nav>
       <div className="flex items-center gap-2">
         {session.loading ? (
@@ -313,35 +312,6 @@ function FeatureCard({ icon, title, body }: { icon: React.ReactNode; title: stri
       </div>
       <h3 className="text-base font-semibold">{title}</h3>
       <p className="mt-1 text-sm text-muted-foreground">{body}</p>
-    </div>
-  );
-}
-
-function LoadingSkeleton() {
-  const stages = [
-    "Resolving DNS records",
-    "Probing HTTP + security headers",
-    "Fetching Wayback Machine timeline",
-    "Running 7 AI intelligence agents",
-    "Synthesizing executive report",
-  ];
-  return (
-    <div className="panel mt-12 p-8">
-      <div className="mb-6 flex items-center gap-3">
-        <Loader2 className="h-5 w-5 animate-spin text-primary" />
-        <p className="font-display text-lg">Running deep analysis…</p>
-      </div>
-      <ul className="space-y-2 text-sm text-muted-foreground">
-        {stages.map((s, i) => (
-          <li key={s} className="flex items-center gap-3">
-            <span
-              className="h-1.5 w-1.5 rounded-full bg-primary"
-              style={{ animation: `pulse 1.4s ease-in-out ${i * 0.2}s infinite` }}
-            />
-            {s}
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }
