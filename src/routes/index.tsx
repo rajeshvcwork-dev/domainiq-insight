@@ -315,32 +315,3 @@ function FeatureCard({ icon, title, body }: { icon: React.ReactNode; title: stri
     </div>
   );
 }
-
-function LoadingSkeleton() {
-  const stages = [
-    "Resolving DNS records",
-    "Probing HTTP + security headers",
-    "Fetching Wayback Machine timeline",
-    "Running 7 AI intelligence agents",
-    "Synthesizing executive report",
-  ];
-  return (
-    <div className="panel mt-12 p-8">
-      <div className="mb-6 flex items-center gap-3">
-        <Loader2 className="h-5 w-5 animate-spin text-primary" />
-        <p className="font-display text-lg">Running deep analysis…</p>
-      </div>
-      <ul className="space-y-2 text-sm text-muted-foreground">
-        {stages.map((s, i) => (
-          <li key={s} className="flex items-center gap-3">
-            <span
-              className="h-1.5 w-1.5 rounded-full bg-primary"
-              style={{ animation: `pulse 1.4s ease-in-out ${i * 0.2}s infinite` }}
-            />
-            {s}
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
