@@ -71,6 +71,39 @@ export type Database = {
         }
         Relationships: []
       }
+      domain_searches: {
+        Row: {
+          created_at: string
+          domain: string
+          first_searched_at: string
+          id: string
+          last_searched_at: string
+          search_count: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          domain: string
+          first_searched_at?: string
+          id?: string
+          last_searched_at?: string
+          search_count?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          domain?: string
+          first_searched_at?: string
+          id?: string
+          last_searched_at?: string
+          search_count?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       payment_orders: {
         Row: {
           amount_paise: number
@@ -81,6 +114,8 @@ export type Database = {
           notes: Json | null
           razorpay_order_id: string
           razorpay_payment_id: string | null
+          refund_note: string | null
+          refunded_at: string | null
           status: string
           updated_at: string
           user_id: string
@@ -94,6 +129,8 @@ export type Database = {
           notes?: Json | null
           razorpay_order_id: string
           razorpay_payment_id?: string | null
+          refund_note?: string | null
+          refunded_at?: string | null
           status?: string
           updated_at?: string
           user_id: string
@@ -107,6 +144,8 @@ export type Database = {
           notes?: Json | null
           razorpay_order_id?: string
           razorpay_payment_id?: string | null
+          refund_note?: string | null
+          refunded_at?: string | null
           status?: string
           updated_at?: string
           user_id?: string
