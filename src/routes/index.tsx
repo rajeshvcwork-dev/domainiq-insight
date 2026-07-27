@@ -229,18 +229,24 @@ function Home() {
             ))}
           </div>
 
-          {mutation.isError && (
-            <p className="mx-auto mt-6 max-w-xl rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground">
-              {mutation.error.message.includes("Free preview")
-                ? "Free preview used. "
-                : mutation.error.message + " "}
-              {!session.userEmail && (
-                <Link to="/auth" className="font-semibold underline">
-                  Sign up to continue →
-                </Link>
-              )}
-            </p>
+          {errorMessage && (
+            <div className="mx-auto mt-6 max-w-xl rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground">
+              <p>{errorMessage}</p>
+              <div className="mt-2 flex justify-center gap-4 text-xs font-semibold">
+                {showCheckoutLink && (
+                  <Link to="/checkout" className="underline">
+                    Activate / top up →
+                  </Link>
+                )}
+                {!session.userEmail && (
+                  <Link to="/auth" className="underline">
+                    Sign up to continue →
+                  </Link>
+                )}
+              </div>
+            </div>
           )}
+
         </section>
 
         {!mutation.data && !mutation.isPending && (
