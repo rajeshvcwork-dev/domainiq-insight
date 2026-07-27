@@ -179,3 +179,22 @@ export function PageShell({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
+/** FAQ list with a clear one-line separator between every Q&A pair. */
+export function FaqList({ items }: { items: { q: string; a: string }[] }) {
+  return (
+    <div className="not-prose mt-6 divide-y divide-border/70 rounded-xl border border-border/70 bg-card/30">
+      {items.map(({ q, a }) => (
+        <div key={q} className="px-5 py-5">
+          <h3 className="font-display text-base font-semibold text-foreground">{q}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{a}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Section divider used to break long legal/marketing copy into readable blocks. */
+export function Rule() {
+  return <hr className="my-8 border-border/60" />;
+}
