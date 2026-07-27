@@ -17,6 +17,8 @@ import {
   AlertTriangle,
   TrendingUp,
   Loader2,
+  Download,
+
 } from "lucide-react";
 
 import { chatAboutDomain, type AnalysisResult } from "@/lib/analyze.functions";
