@@ -45,7 +45,10 @@ export type AnalysisResult = {
   signals: DomainSignals;
   analysis: Analysis;
   creditsRemaining?: number;
+  searchCount?: number;
+  isAdmin?: boolean;
 };
+
 
 function buildPrompt(signals: DomainSignals) {
   return [
