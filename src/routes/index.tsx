@@ -273,59 +273,8 @@ function Home() {
   );
 }
 
-function Header({ session }: { session: SessionState }) {
-  return (
-    <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-      <Link to="/" className="flex items-center gap-2">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-brand">
-          <Gauge className="h-4 w-4 text-primary-foreground" />
-        </div>
-        <span className="font-display text-lg font-semibold tracking-tight">
-          Domain<span className="text-gradient-brand">IQ</span>
-        </span>
-      </Link>
-      <nav className="hidden gap-6 text-sm text-muted-foreground md:flex">
-        <Link to="/pricing" className="transition hover:text-foreground">Pricing</Link>
-        <Link to="/expired-domain-checker" className="transition hover:text-foreground">Expired Domains</Link>
-        <Link to="/domain-valuation" className="transition hover:text-foreground">Valuation</Link>
-      </nav>
-      <div className="flex items-center gap-2">
-        {session.loading ? (
-          <div className="h-8 w-24 animate-pulse rounded-lg bg-card/60" />
-        ) : session.userEmail ? (
-          <>
-            {session.isAdmin ? (
-              <Link
-                to="/admin"
-                className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary"
-              >
-                <ShieldCheck className="h-3.5 w-3.5" /> Admin
-              </Link>
-            ) : (
-              <span className="inline-flex items-center gap-1 rounded-lg border border-border bg-card/60 px-3 py-1.5 text-xs">
-                <Coins className="h-3.5 w-3.5 text-primary" /> {session.credits}
-              </span>
-            )}
-            <Link
-              to="/account"
-              className="inline-flex items-center gap-1 rounded-lg border border-border bg-card/60 px-3 py-1.5 text-sm hover:border-primary/60"
-            >
-              <User className="h-3.5 w-3.5" />
-              <span className="hidden max-w-[140px] truncate md:inline">{session.userEmail}</span>
-            </Link>
-          </>
-        ) : (
-          <Link
-            to="/auth"
-            className="rounded-lg border border-border bg-card/60 px-3 py-1.5 text-sm text-foreground/80 backdrop-blur transition hover:border-primary/60"
-          >
-            Sign in
-          </Link>
-        )}
-      </div>
-    </header>
-  );
-}
+
+
 
 function FeatureCard({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
   return (
