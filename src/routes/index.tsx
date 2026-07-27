@@ -57,7 +57,7 @@ type SessionState = {
 function Home() {
   const analyze = useServerFn(analyzeDomain);
   const analyzePreview = useServerFn(analyzeDomainPreview);
-  const fetchAccount = useServerFn(getMyAccount);
+  const fetchAccess = useServerFn(getAnalyzeAccess);
   const navigate = useNavigate();
   const [domain, setDomain] = useState("");
   const [session, setSession] = useState<SessionState>({
@@ -75,22 +75,23 @@ function Home() {
       return;
     }
     try {
-      const acc = await fetchAccount();
+      const acc = await fetchAccess();
       setSession({
         loading: false,
-        userEmail: acc.profile?.email ?? data.session.user.email ?? null,
-        credits: acc.profile?.credits ?? 0,
-        status: acc.profile?.status ?? "pending_payment",
-        isAdmin: acc.roles.includes("admin"),
+        userEmail: acc.email ?? data.session.user.email ?? null,
+        credits: acc.credits,
+        status: acc.status,
+        isAdmin: acc.isAdmin,
       });
     } catch {
-      setSession({
+      // Never downgrade a signed-in user to "unpaid" because of a transient
+      // network/token hiccup — keep whatever we already knew and let the
+      // server be the authority when the user actually runs an analysis.
+      setSession((prev) => ({
+        ...prev,
         loading: false,
-        userEmail: data.session.user.email ?? null,
-        credits: 0,
-        status: "pending_payment",
-        isAdmin: false,
-      });
+        userEmail: data.session!.user.email ?? prev.userEmail,
+      }));
     }
   }
 
@@ -107,24 +108,40 @@ function Home() {
 
   const mutation = useMutation<AnalysisResult, Error, string>({
     mutationFn: async (d) => {
-      if (session.userEmail) {
-        if (session.status !== "active" && !session.isAdmin) {
-          navigate({ to: "/checkout" });
-          throw new Error("Please activate your account to continue.");
-        }
-        return analyze({ data: { domain: d } });
-      }
+      // Authoritative check: ask Supabase directly, not our cached state.
+      const { data } = await supabase.auth.getSession();
+      if (data.session) return analyze({ data: { domain: d } });
       return analyzePreview({ data: { domain: d } });
     },
-    onSuccess: () => {
-      if (session.userEmail) refreshSession();
-    },
-    onError: (err) => {
-      if (err.message === "PAYMENT_REQUIRED" || err.message === "INSUFFICIENT_CREDITS") {
-        navigate({ to: "/checkout" });
+    onSuccess: (res) => {
+      if (typeof res.creditsRemaining === "number") {
+        setSession((prev) => ({
+          ...prev,
+          status: "active",
+          credits: res.isAdmin ? prev.credits : res.creditsRemaining!,
+        }));
       }
+      refreshSession();
     },
   });
+
+  const errorMessage = (() => {
+    const msg = mutation.error?.message ?? "";
+    if (!msg) return null;
+    if (msg.includes("PAYMENT_REQUIRED"))
+      return "Your account isn't activated yet. Complete the one-time ₹199 activation to unlock 500 credits.";
+    if (msg.includes("INSUFFICIENT_CREDITS"))
+      return "You're out of credits. Top up to continue running analyses.";
+    if (msg.includes("Free preview")) return "Your free preview has been used. Create an account to continue.";
+    if (msg.includes("Unauthorized"))
+      return "Your session expired. Please sign in again to continue.";
+    return msg;
+  })();
+
+  const showCheckoutLink =
+    !!mutation.error &&
+    (mutation.error.message.includes("PAYMENT_REQUIRED") ||
+      mutation.error.message.includes("INSUFFICIENT_CREDITS"));
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -132,6 +149,7 @@ function Home() {
     if (!d) return;
     mutation.mutate(d);
   }
+
 
   return (
     <div className="min-h-screen">
