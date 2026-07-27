@@ -158,7 +158,7 @@ function Home() {
 
   return (
     <div className="min-h-screen">
-      <Header session={session} />
+      <SiteHeader session={session} />
 
       <main className="mx-auto max-w-6xl px-6 pb-24 pt-12 md:pt-20">
         <section className="text-center">
