@@ -141,9 +141,45 @@ export const analyzeDomain = createServerFn({ method: "POST" })
       if (msg.includes("insufficient_credits")) throw new Error("INSUFFICIENT_CREDITS");
       throw new Error(rpcError.message);
     }
-    const result = await runAnalysis(data.domain);
-    return { ...result, creditsRemaining: remaining as number };
+    const normalized = data.domain.trim().toLowerCase();
+    const [result, countRes] = await Promise.all([
+      runAnalysis(data.domain),
+      context.supabase
+        .from("domain_searches")
+        .select("search_count")
+        .eq("user_id", context.userId)
+        .eq("domain", normalized)
+        .maybeSingle(),
+    ]);
+    return {
+      ...result,
+      creditsRemaining: remaining as number,
+      searchCount: countRes.data?.search_count ?? 1,
+      isAdmin: (remaining as number) === 999999,
+    };
   });
+
+/** Lightweight account snapshot used to gate the analyze button. */
+export const getAnalyzeAccess = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const [profileRes, rolesRes] = await Promise.all([
+      context.supabase
+        .from("profiles")
+        .select("credits, status, email")
+        .eq("user_id", context.userId)
+        .maybeSingle(),
+      context.supabase.from("user_roles").select("role").eq("user_id", context.userId),
+    ]);
+    const roles = (rolesRes.data ?? []).map((r) => r.role as string);
+    return {
+      email: profileRes.data?.email ?? null,
+      credits: profileRes.data?.credits ?? 0,
+      status: profileRes.data?.status ?? "pending_payment",
+      isAdmin: roles.includes("admin"),
+    };
+  });
+
 
 export const chatAboutDomain = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
