@@ -9,19 +9,21 @@ import {
   LineChart,
   Sparkles,
   Globe2,
-  Gauge,
   History,
-  Coins,
-  User,
-  ShieldCheck,
 } from "lucide-react";
 
-import { analyzeDomain, analyzeDomainPreview, type AnalysisResult } from "@/lib/analyze.functions";
-import { getMyAccount } from "@/lib/payments.functions";
+
+import {
+  analyzeDomain,
+  analyzeDomainPreview,
+  getAnalyzeAccess,
+  type AnalysisResult,
+} from "@/lib/analyze.functions";
 import { ReportView } from "@/components/report-view";
 import { supabase } from "@/integrations/supabase/client";
 import { AnalyzingLoader } from "@/components/analyzing-loader";
-import { SiteFooter } from "@/components/site-chrome";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -57,7 +59,7 @@ type SessionState = {
 function Home() {
   const analyze = useServerFn(analyzeDomain);
   const analyzePreview = useServerFn(analyzeDomainPreview);
-  const fetchAccount = useServerFn(getMyAccount);
+  const fetchAccess = useServerFn(getAnalyzeAccess);
   const navigate = useNavigate();
   const [domain, setDomain] = useState("");
   const [session, setSession] = useState<SessionState>({
@@ -75,22 +77,23 @@ function Home() {
       return;
     }
     try {
-      const acc = await fetchAccount();
+      const acc = await fetchAccess();
       setSession({
         loading: false,
-        userEmail: acc.profile?.email ?? data.session.user.email ?? null,
-        credits: acc.profile?.credits ?? 0,
-        status: acc.profile?.status ?? "pending_payment",
-        isAdmin: acc.roles.includes("admin"),
+        userEmail: acc.email ?? data.session.user.email ?? null,
+        credits: acc.credits,
+        status: acc.status,
+        isAdmin: acc.isAdmin,
       });
     } catch {
-      setSession({
+      // Never downgrade a signed-in user to "unpaid" because of a transient
+      // network/token hiccup — keep whatever we already knew and let the
+      // server be the authority when the user actually runs an analysis.
+      setSession((prev) => ({
+        ...prev,
         loading: false,
-        userEmail: data.session.user.email ?? null,
-        credits: 0,
-        status: "pending_payment",
-        isAdmin: false,
-      });
+        userEmail: data.session!.user.email ?? prev.userEmail,
+      }));
     }
   }
 
@@ -107,24 +110,40 @@ function Home() {
 
   const mutation = useMutation<AnalysisResult, Error, string>({
     mutationFn: async (d) => {
-      if (session.userEmail) {
-        if (session.status !== "active" && !session.isAdmin) {
-          navigate({ to: "/checkout" });
-          throw new Error("Please activate your account to continue.");
-        }
-        return analyze({ data: { domain: d } });
-      }
+      // Authoritative check: ask Supabase directly, not our cached state.
+      const { data } = await supabase.auth.getSession();
+      if (data.session) return analyze({ data: { domain: d } });
       return analyzePreview({ data: { domain: d } });
     },
-    onSuccess: () => {
-      if (session.userEmail) refreshSession();
-    },
-    onError: (err) => {
-      if (err.message === "PAYMENT_REQUIRED" || err.message === "INSUFFICIENT_CREDITS") {
-        navigate({ to: "/checkout" });
+    onSuccess: (res) => {
+      if (typeof res.creditsRemaining === "number") {
+        setSession((prev) => ({
+          ...prev,
+          status: "active",
+          credits: res.isAdmin ? prev.credits : res.creditsRemaining!,
+        }));
       }
+      refreshSession();
     },
   });
+
+  const errorMessage = (() => {
+    const msg = mutation.error?.message ?? "";
+    if (!msg) return null;
+    if (msg.includes("PAYMENT_REQUIRED"))
+      return "Your account isn't activated yet. Complete the one-time ₹199 activation to unlock 500 credits.";
+    if (msg.includes("INSUFFICIENT_CREDITS"))
+      return "You're out of credits. Top up to continue running analyses.";
+    if (msg.includes("Free preview")) return "Your free preview has been used. Create an account to continue.";
+    if (msg.includes("Unauthorized"))
+      return "Your session expired. Please sign in again to continue.";
+    return msg;
+  })();
+
+  const showCheckoutLink =
+    !!mutation.error &&
+    (mutation.error.message.includes("PAYMENT_REQUIRED") ||
+      mutation.error.message.includes("INSUFFICIENT_CREDITS"));
 
   function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -133,9 +152,10 @@ function Home() {
     mutation.mutate(d);
   }
 
+
   return (
     <div className="min-h-screen">
-      <Header session={session} />
+      <SiteHeader session={session} />
 
       <main className="mx-auto max-w-6xl px-6 pb-24 pt-12 md:pt-20">
         <section className="text-center">
@@ -206,18 +226,24 @@ function Home() {
             ))}
           </div>
 
-          {mutation.isError && (
-            <p className="mx-auto mt-6 max-w-xl rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground">
-              {mutation.error.message.includes("Free preview")
-                ? "Free preview used. "
-                : mutation.error.message + " "}
-              {!session.userEmail && (
-                <Link to="/auth" className="font-semibold underline">
-                  Sign up to continue →
-                </Link>
-              )}
-            </p>
+          {errorMessage && (
+            <div className="mx-auto mt-6 max-w-xl rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive-foreground">
+              <p>{errorMessage}</p>
+              <div className="mt-2 flex justify-center gap-4 text-xs font-semibold">
+                {showCheckoutLink && (
+                  <Link to="/checkout" className="underline">
+                    Activate / top up →
+                  </Link>
+                )}
+                {!session.userEmail && (
+                  <Link to="/auth" className="underline">
+                    Sign up to continue →
+                  </Link>
+                )}
+              </div>
+            </div>
           )}
+
         </section>
 
         {!mutation.data && !mutation.isPending && (
@@ -250,59 +276,8 @@ function Home() {
   );
 }
 
-function Header({ session }: { session: SessionState }) {
-  return (
-    <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-      <Link to="/" className="flex items-center gap-2">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-brand">
-          <Gauge className="h-4 w-4 text-primary-foreground" />
-        </div>
-        <span className="font-display text-lg font-semibold tracking-tight">
-          Domain<span className="text-gradient-brand">IQ</span>
-        </span>
-      </Link>
-      <nav className="hidden gap-6 text-sm text-muted-foreground md:flex">
-        <Link to="/pricing" className="transition hover:text-foreground">Pricing</Link>
-        <Link to="/expired-domain-checker" className="transition hover:text-foreground">Expired Domains</Link>
-        <Link to="/domain-valuation" className="transition hover:text-foreground">Valuation</Link>
-      </nav>
-      <div className="flex items-center gap-2">
-        {session.loading ? (
-          <div className="h-8 w-24 animate-pulse rounded-lg bg-card/60" />
-        ) : session.userEmail ? (
-          <>
-            {session.isAdmin ? (
-              <Link
-                to="/admin"
-                className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary"
-              >
-                <ShieldCheck className="h-3.5 w-3.5" /> Admin
-              </Link>
-            ) : (
-              <span className="inline-flex items-center gap-1 rounded-lg border border-border bg-card/60 px-3 py-1.5 text-xs">
-                <Coins className="h-3.5 w-3.5 text-primary" /> {session.credits}
-              </span>
-            )}
-            <Link
-              to="/account"
-              className="inline-flex items-center gap-1 rounded-lg border border-border bg-card/60 px-3 py-1.5 text-sm hover:border-primary/60"
-            >
-              <User className="h-3.5 w-3.5" />
-              <span className="hidden max-w-[140px] truncate md:inline">{session.userEmail}</span>
-            </Link>
-          </>
-        ) : (
-          <Link
-            to="/auth"
-            className="rounded-lg border border-border bg-card/60 px-3 py-1.5 text-sm text-foreground/80 backdrop-blur transition hover:border-primary/60"
-          >
-            Sign in
-          </Link>
-        )}
-      </div>
-    </header>
-  );
-}
+
+
 
 function FeatureCard({ icon, title, body }: { icon: React.ReactNode; title: string; body: string }) {
   return (

@@ -140,3 +140,61 @@ export const adminSetUserStatus = createServerFn({ method: "POST" })
     await supabaseAdmin.from("profiles").update({ status: data.status }).eq("user_id", data.user_id);
     return { ok: true };
   });
+
+/**
+ * Mark a paid order as refunded. This also deactivates the user's account and
+ * zeroes remaining credits, per the refund policy.
+ */
+export const adminRefundOrder = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) =>
+    z
+      .object({
+        order_id: z.string().uuid(),
+        note: z.string().max(300).optional(),
+      })
+      .parse(input),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.supabase, context.userId);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const { data: order } = await supabaseAdmin
+      .from("payment_orders")
+      .select("*")
+      .eq("id", data.order_id)
+      .maybeSingle();
+    if (!order) throw new Error("Order not found");
+    if (order.status === "refunded") return { ok: true, alreadyRefunded: true };
+
+    await supabaseAdmin
+      .from("payment_orders")
+      .update({
+        status: "refunded",
+        refunded_at: new Date().toISOString(),
+        refund_note: data.note ?? "Refund issued by admin",
+      })
+      .eq("id", order.id);
+
+    const { data: profile } = await supabaseAdmin
+      .from("profiles")
+      .select("credits")
+      .eq("user_id", order.user_id)
+      .maybeSingle();
+
+    await supabaseAdmin
+      .from("profiles")
+      .update({ status: "suspended", credits: 0 })
+      .eq("user_id", order.user_id);
+
+    if ((profile?.credits ?? 0) > 0) {
+      await supabaseAdmin.from("credit_ledger").insert({
+        user_id: order.user_id,
+        delta: -(profile?.credits ?? 0),
+        reason: "refund_issued",
+        metadata: { order_id: order.id },
+      });
+    }
+
+    return { ok: true };
+  });

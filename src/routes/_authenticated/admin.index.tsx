@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Loader2, ShieldAlert, ShieldCheck, Plus, Minus } from "lucide-react";
+import { Loader2, ShieldAlert, ShieldCheck, Plus, Minus, UserX, UserCheck } from "lucide-react";
 
 import { adminListUsers, adminAdjustCredits, adminSetUserStatus } from "@/lib/admin.functions";
 
@@ -87,7 +87,22 @@ function AdminUsers() {
                   <td className="px-4 py-3 text-right">{(u.total_paid_paise / 100).toFixed(0)}</td>
                   <td className="px-4 py-3 text-xs">{new Date(u.created_at).toLocaleDateString()}</td>
                   <td className="px-4 py-3">
-                    <div className="flex gap-1">
+                    <div className="flex flex-wrap gap-1">
+                      {u.status === "active" ? (
+                        <button
+                          onClick={() => statusMutation.mutate({ user_id: u.user_id, status: "suspended" })}
+                          className="inline-flex items-center gap-1 rounded border border-destructive/50 px-2 py-1 text-xs text-destructive hover:bg-destructive/10"
+                        >
+                          <UserX className="h-3 w-3" /> Deactivate
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => statusMutation.mutate({ user_id: u.user_id, status: "active" })}
+                          className="inline-flex items-center gap-1 rounded border border-primary/50 px-2 py-1 text-xs text-primary hover:bg-primary/10"
+                        >
+                          <UserCheck className="h-3 w-3" /> Activate
+                        </button>
+                      )}
                       <button
                         onClick={() => adjustMutation.mutate({ user_id: u.user_id, delta: 100, reason: "manual grant" })}
                         className="inline-flex items-center gap-1 rounded border border-border px-2 py-1 text-xs hover:border-primary/60"
@@ -102,6 +117,7 @@ function AdminUsers() {
                       </button>
                     </div>
                   </td>
+
                 </tr>
               ))}
               {!filtered.length && (

@@ -1,8 +1,69 @@
 import { Link } from "@tanstack/react-router";
-import { Gauge } from "lucide-react";
-import type { ReactNode } from "react";
+import { Gauge, Coins, ShieldCheck, User } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
 
-export function SiteHeader() {
+import { supabase } from "@/integrations/supabase/client";
+
+export type HeaderSession = {
+  loading: boolean;
+  userEmail: string | null;
+  credits: number;
+  status: string;
+  isAdmin: boolean;
+};
+
+export const GUEST_SESSION: HeaderSession = {
+  loading: false,
+  userEmail: null,
+  credits: 0,
+  status: "guest",
+  isAdmin: false,
+};
+
+/** Fixed primary navigation — identical on every page. */
+export const NAV_LINKS = [
+  { to: "/pricing", label: "Pricing" },
+  { to: "/expired-domain-checker", label: "Expired Domains" },
+  { to: "/domain-valuation", label: "Valuation" },
+  { to: "/backlink-checker", label: "Backlinks" },
+] as const;
+
+/**
+ * Site header. Pass `session` when the page already tracks it (home);
+ * otherwise the header resolves the signed-in state itself so the menu
+ * never changes shape between pages.
+ */
+export function SiteHeader({ session: external }: { session?: HeaderSession }) {
+  const [internal, setInternal] = useState<HeaderSession>({ ...GUEST_SESSION, loading: true });
+
+  useEffect(() => {
+    if (external) return;
+    let alive = true;
+    async function load() {
+      const { data } = await supabase.auth.getSession();
+      if (!alive) return;
+      if (!data.session) {
+        setInternal(GUEST_SESSION);
+        return;
+      }
+      setInternal({
+        loading: false,
+        userEmail: data.session.user.email ?? null,
+        credits: 0,
+        status: "active",
+        isAdmin: false,
+      });
+    }
+    load();
+    const { data: sub } = supabase.auth.onAuthStateChange(() => load());
+    return () => {
+      alive = false;
+      sub.subscription.unsubscribe();
+    };
+  }, [external]);
+
+  const session = external ?? internal;
+
   return (
     <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
       <Link to="/" className="flex items-center gap-2">
@@ -14,21 +75,49 @@ export function SiteHeader() {
         </span>
       </Link>
       <nav className="hidden gap-6 text-sm text-muted-foreground md:flex">
-        <Link to="/pricing" className="transition hover:text-foreground">Pricing</Link>
-        <Link to="/expired-domain-checker" className="transition hover:text-foreground">Expired Domains</Link>
-        <Link to="/domain-valuation" className="transition hover:text-foreground">Valuation</Link>
+        {NAV_LINKS.map((l) => (
+          <Link key={l.to} to={l.to} className="transition hover:text-foreground">
+            {l.label}
+          </Link>
+        ))}
       </nav>
       <div className="flex items-center gap-2">
-        <Link
-          to="/auth"
-          className="rounded-lg border border-border bg-card/60 px-3 py-1.5 text-sm text-foreground/80 transition hover:border-primary/60"
-        >
-          Sign in
-        </Link>
+        {session.loading ? (
+          <div className="h-8 w-24 animate-pulse rounded-lg bg-card/60" />
+        ) : session.userEmail ? (
+          <>
+            {session.isAdmin ? (
+              <Link
+                to="/admin"
+                className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" /> Admin
+              </Link>
+            ) : external ? (
+              <span className="inline-flex items-center gap-1 rounded-lg border border-border bg-card/60 px-3 py-1.5 text-xs">
+                <Coins className="h-3.5 w-3.5 text-primary" /> {session.credits}
+              </span>
+            ) : null}
+            <Link
+              to="/account"
+              className="inline-flex items-center gap-1 rounded-lg border border-border bg-card/60 px-3 py-1.5 text-sm hover:border-primary/60"
+            >
+              <User className="h-3.5 w-3.5" /> Account
+            </Link>
+          </>
+        ) : (
+          <Link
+            to="/auth"
+            className="rounded-lg border border-border bg-card/60 px-3 py-1.5 text-sm text-foreground/80 transition hover:border-primary/60"
+          >
+            Sign in
+          </Link>
+        )}
       </div>
     </header>
   );
 }
+
 
 export function SiteFooter() {
   return (
@@ -89,4 +178,23 @@ export function PageShell({ children }: { children: ReactNode }) {
       <SiteFooter />
     </div>
   );
+}
+
+/** FAQ list with a clear one-line separator between every Q&A pair. */
+export function FaqList({ items }: { items: { q: string; a: string }[] }) {
+  return (
+    <div className="not-prose mt-6 divide-y divide-border/70 rounded-xl border border-border/70 bg-card/30">
+      {items.map(({ q, a }) => (
+        <div key={q} className="px-5 py-5">
+          <h3 className="font-display text-base font-semibold text-foreground">{q}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{a}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Section divider used to break long legal/marketing copy into readable blocks. */
+export function Rule() {
+  return <hr className="my-8 border-border/60" />;
 }

@@ -17,6 +17,8 @@ import {
   AlertTriangle,
   TrendingUp,
   Loader2,
+  Download,
+
 } from "lucide-react";
 
 import { chatAboutDomain, type AnalysisResult } from "@/lib/analyze.functions";
@@ -49,6 +51,17 @@ function recColor(rec: string) {
 
 export function ReportView({ result }: { result: AnalysisResult }) {
   const { signals, analysis } = result;
+  const [exporting, setExporting] = useState(false);
+
+  async function onExport() {
+    setExporting(true);
+    try {
+      const { downloadReportPdf } = await import("@/lib/report-pdf");
+      downloadReportPdf(result, result.searchCount);
+    } finally {
+      setExporting(false);
+    }
+  }
 
   return (
     <div className="mt-12 space-y-6">
@@ -73,8 +86,28 @@ export function ReportView({ result }: { result: AnalysisResult }) {
                 Est. value ${analysis.estimatedValueUsd.low.toLocaleString()}–
                 {analysis.estimatedValueUsd.high.toLocaleString()}
               </span>
+              {typeof result.searchCount === "number" && result.searchCount > 1 && (
+                <span className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                  Analyzed {result.searchCount}× by you
+                </span>
+              )}
+              {typeof result.creditsRemaining === "number" && (
+                <span className="rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground">
+                  {result.isAdmin ? "Admin — unlimited" : `${result.creditsRemaining} credits left`}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={onExport}
+                disabled={exporting}
+                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-brand px-3 py-1 text-xs font-semibold text-primary-foreground shadow transition hover:opacity-95 disabled:opacity-60"
+              >
+                <Download className="h-3.5 w-3.5" />
+                {exporting ? "Preparing…" : "Download PDF"}
+              </button>
             </div>
           </div>
+
 
           <ScoreDial score={analysis.overallScore} />
         </div>
