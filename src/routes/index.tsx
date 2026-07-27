@@ -16,12 +16,17 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-import { analyzeDomain, analyzeDomainPreview, type AnalysisResult } from "@/lib/analyze.functions";
-import { getMyAccount } from "@/lib/payments.functions";
+import {
+  analyzeDomain,
+  analyzeDomainPreview,
+  getAnalyzeAccess,
+  type AnalysisResult,
+} from "@/lib/analyze.functions";
 import { ReportView } from "@/components/report-view";
 import { supabase } from "@/integrations/supabase/client";
 import { AnalyzingLoader } from "@/components/analyzing-loader";
-import { SiteFooter } from "@/components/site-chrome";
+import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
