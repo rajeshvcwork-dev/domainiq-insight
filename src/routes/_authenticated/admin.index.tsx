@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Loader2, ShieldAlert, ShieldCheck, Plus, Minus } from "lucide-react";
+import { Loader2, ShieldAlert, ShieldCheck, Plus, Minus, UserX, UserCheck } from "lucide-react";
 
 import { adminListUsers, adminAdjustCredits, adminSetUserStatus } from "@/lib/admin.functions";
 
