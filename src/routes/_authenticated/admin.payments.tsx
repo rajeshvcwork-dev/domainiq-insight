@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Loader2, Undo2 } from "lucide-react";
 
-import { adminListPayments } from "@/lib/admin.functions";
+import { adminListPayments, adminRefundOrder } from "@/lib/admin.functions";
 
 export const Route = createFileRoute("/_authenticated/admin/payments")({
   head: () => ({
@@ -14,10 +14,22 @@ export const Route = createFileRoute("/_authenticated/admin/payments")({
 
 function AdminPayments() {
   const listPayments = useServerFn(adminListPayments);
+  const refund = useServerFn(adminRefundOrder);
+  const qc = useQueryClient();
   const q = useQuery({ queryKey: ["admin", "payments"], queryFn: () => listPayments() });
+
+  const refundMutation = useMutation({
+    mutationFn: (order_id: string) => refund({ data: { order_id } }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["admin", "payments"] });
+      qc.invalidateQueries({ queryKey: ["admin", "users"] });
+    },
+  });
 
   const totalPaid = (q.data ?? []).filter((o: any) => o.status === "paid").reduce((s: number, o: any) => s + o.amount_paise, 0);
   const paidCount = (q.data ?? []).filter((o: any) => o.status === "paid").length;
+  const refundedCount = (q.data ?? []).filter((o: any) => o.status === "refunded").length;
+
 
   return (
     <div>
