@@ -9,12 +9,9 @@ import {
   LineChart,
   Sparkles,
   Globe2,
-  Gauge,
   History,
-  Coins,
-  User,
-  ShieldCheck,
 } from "lucide-react";
+
 
 import {
   analyzeDomain,
