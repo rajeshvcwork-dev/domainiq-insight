@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
 import { useState, useEffect, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -51,6 +51,7 @@ const EXAMPLES = ["stripe.com", "vercel.com", "openai.com", "linear.app"];
 type SessionState = {
   loading: boolean;
   userEmail: string | null;
+  userName: string | null;
   credits: number;
   status: string;
   isAdmin: boolean;
@@ -60,11 +61,11 @@ function Home() {
   const analyze = useServerFn(analyzeDomain);
   const analyzePreview = useServerFn(analyzeDomainPreview);
   const fetchAccess = useServerFn(getAnalyzeAccess);
-  const navigate = useNavigate();
   const [domain, setDomain] = useState("");
   const [session, setSession] = useState<SessionState>({
     loading: true,
     userEmail: null,
+    userName: null,
     credits: 0,
     status: "pending_payment",
     isAdmin: false,
@@ -73,7 +74,7 @@ function Home() {
   async function refreshSession() {
     const { data } = await supabase.auth.getSession();
     if (!data.session) {
-      setSession({ loading: false, userEmail: null, credits: 0, status: "guest", isAdmin: false });
+      setSession({ loading: false, userEmail: null, userName: null, credits: 0, status: "guest", isAdmin: false });
       return;
     }
     try {
@@ -81,6 +82,7 @@ function Home() {
       setSession({
         loading: false,
         userEmail: acc.email ?? data.session.user.email ?? null,
+        userName: acc.name ?? null,
         credits: acc.credits,
         status: acc.status,
         isAdmin: acc.isAdmin,
@@ -93,6 +95,10 @@ function Home() {
         ...prev,
         loading: false,
         userEmail: data.session!.user.email ?? prev.userEmail,
+        userName:
+          (typeof data.session!.user.user_metadata?.full_name === "string" && data.session!.user.user_metadata.full_name) ||
+          (typeof data.session!.user.user_metadata?.name === "string" && data.session!.user.user_metadata.name) ||
+          prev.userName,
       }));
     }
   }

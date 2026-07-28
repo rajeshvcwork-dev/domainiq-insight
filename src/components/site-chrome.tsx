@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 export type HeaderSession = {
   loading: boolean;
   userEmail: string | null;
+  userName?: string | null;
   credits: number;
   status: string;
   isAdmin: boolean;
@@ -15,10 +16,22 @@ export type HeaderSession = {
 export const GUEST_SESSION: HeaderSession = {
   loading: false,
   userEmail: null,
+  userName: null,
   credits: 0,
   status: "guest",
   isAdmin: false,
 };
+
+function displayName(session: HeaderSession) {
+  if (session.userName?.trim()) return session.userName.trim().split(/\s+/)[0];
+  const emailPrefix = session.userEmail?.split("@")[0]?.replace(/[._-]+/g, " ").trim();
+  if (!emailPrefix) return "Account";
+  return emailPrefix
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join(" ");
+}
 
 /** Fixed primary navigation — identical on every page. */
 export const NAV_LINKS = [
@@ -49,6 +62,10 @@ export function SiteHeader({ session: external }: { session?: HeaderSession }) {
       setInternal({
         loading: false,
         userEmail: data.session.user.email ?? null,
+        userName:
+          (typeof data.session.user.user_metadata?.full_name === "string" && data.session.user.user_metadata.full_name) ||
+          (typeof data.session.user.user_metadata?.name === "string" && data.session.user.user_metadata.name) ||
+          null,
         credits: 0,
         status: "active",
         isAdmin: false,
@@ -102,7 +119,7 @@ export function SiteHeader({ session: external }: { session?: HeaderSession }) {
               to="/account"
               className="inline-flex items-center gap-1 rounded-lg border border-border bg-card/60 px-3 py-1.5 text-sm hover:border-primary/60"
             >
-              <User className="h-3.5 w-3.5" /> Account
+              <User className="h-3.5 w-3.5" /> {displayName(session)}
             </Link>
           </>
         ) : (

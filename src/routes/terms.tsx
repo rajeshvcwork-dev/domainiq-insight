@@ -17,7 +17,7 @@ export const Route = createFileRoute("/terms")({
 function TermsPage() {
   return (
     <PageShell>
-      <article className="mx-auto max-w-3xl px-6 py-12 prose prose-invert prose-headings:font-display">
+      <article className="mx-auto max-w-3xl px-6 py-12 prose prose-invert prose-headings:font-display [&>h2]:mt-10 [&>h2]:border-t [&>h2]:border-border/60 [&>h2]:pt-8 [&>li]:leading-relaxed [&>ul]:space-y-2 [&>ol]:space-y-2">
         <h1>Terms &amp; Conditions</h1>
         <p className="text-sm text-muted-foreground">Last updated: 24 July 2026</p>
 
@@ -30,9 +30,10 @@ function TermsPage() {
         <h2>1. The Service</h2>
         <p>
           DomainIQ AI provides AI-generated intelligence reports about internet domain names,
-          including registration history, security posture, SEO signals, and aftermarket valuation
-          estimates. All reports are informational and do not constitute investment, legal, or
-          professional advice.
+          including public history, security posture, SEO signals, brand fit, technical signals,
+          and aftermarket valuation estimates. We describe the report categories without disclosing
+          proprietary scoring logic. All reports are informational and do not constitute investment,
+          legal, or professional advice.
         </p>
 
         <h2>2. Accounts &amp; Registration Fee</h2>
