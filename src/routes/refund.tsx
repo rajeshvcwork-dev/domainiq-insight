@@ -17,7 +17,7 @@ export const Route = createFileRoute("/refund")({
 function RefundPage() {
   return (
     <PageShell>
-      <article className="mx-auto max-w-3xl px-6 py-12 prose prose-invert prose-headings:font-display">
+      <article className="mx-auto max-w-3xl px-6 py-12 prose prose-invert prose-headings:font-display [&>h2]:mt-10 [&>h2]:border-t [&>h2]:border-border/60 [&>h2]:pt-8 [&>li]:leading-relaxed [&>ul]:space-y-2 [&>ol]:space-y-2">
         <h1>Refund Policy</h1>
         <p className="text-sm text-muted-foreground">Last updated: 24 July 2026</p>
 
@@ -28,15 +28,16 @@ function RefundPage() {
         <h2>1. Registration Fee (₹199)</h2>
         <p>
           The one-time ₹199 registration fee unlocks 500 analysis credits. If you have consumed
-          <strong> fewer than 10 credits</strong> and request a refund within{" "}
+          <strong> fewer than 2 credits</strong> and request a refund within{" "}
           <strong>7 days</strong> of payment, we will issue a full refund of ₹199 to your original
           payment method.
         </p>
 
         <h2>2. Non-Refundable Situations</h2>
         <ul>
-          <li>More than 10 credits have been consumed.</li>
+          <li>Two or more credits have been consumed.</li>
           <li>The request is made more than 7 days after payment.</li>
+          <li>If two credits have been consumed and the refund request is made after 7 days, no refund will be issued.</li>
           <li>The account was suspended or terminated for a breach of our Terms.</li>
         </ul>
 

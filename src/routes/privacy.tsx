@@ -17,7 +17,7 @@ export const Route = createFileRoute("/privacy")({
 function PrivacyPage() {
   return (
     <PageShell>
-      <article className="mx-auto max-w-3xl px-6 py-12 prose prose-invert prose-headings:font-display">
+      <article className="mx-auto max-w-3xl px-6 py-12 prose prose-invert prose-headings:font-display [&>h2]:mt-10 [&>h2]:border-t [&>h2]:border-border/60 [&>h2]:pt-8 [&>li]:leading-relaxed [&>ul]:space-y-2 [&>ol]:space-y-2">
         <h1>Privacy Policy</h1>
         <p className="text-sm text-muted-foreground">Last updated: 24 July 2026</p>
 
@@ -45,7 +45,7 @@ function PrivacyPage() {
         <h2>3. Third-Party Processors</h2>
         <ul>
           <li><strong>Razorpay Software Pvt. Ltd.</strong> — payment processing.</li>
-          <li><strong>Lovable Cloud / Supabase</strong> — authentication, database, storage.</li>
+          <li><strong>Lovable Cloud</strong> — authentication, database, and secure account infrastructure.</li>
           <li><strong>AI providers</strong> — anonymized domain metadata is sent to our AI gateway to generate reports. We do not send your email or account identifiers.</li>
         </ul>
 
