@@ -2,11 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest, setResponseHeader } from "@tanstack/react-start/server";
 import { z } from "zod";
 
-import { DomainInputSchema, runAnalysis, type Analysis, type AnalysisResult } from "./analyze.server";
-import { createLovableAiGatewayProvider } from "./ai-gateway.server";
+import { chatAboutAnalysis, DomainInputSchema, runAnalysis, type Analysis, type AnalysisResult } from "./analyze.server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-
-const PREVIEW_COOKIE = "domainiq_preview_used";
 
 export type { Analysis, AnalysisResult };
 
@@ -14,9 +11,10 @@ export type { Analysis, AnalysisResult };
 export const analyzeDomainPreview = createServerFn({ method: "POST" })
   .inputValidator((input: unknown) => DomainInputSchema.parse(input))
   .handler(async ({ data }): Promise<AnalysisResult> => {
+    const previewCookie = "domainiq_preview_used";
     const req = getRequest();
     const cookieHeader = req?.headers.get("cookie") ?? "";
-    if (cookieHeader.includes(`${PREVIEW_COOKIE}=1`)) {
+    if (cookieHeader.includes(`${previewCookie}=1`)) {
       throw new Error(
         "Free preview already used. Please sign up to continue analyzing domains.",
       );
@@ -24,7 +22,7 @@ export const analyzeDomainPreview = createServerFn({ method: "POST" })
     const result = await runAnalysis(data.domain);
     setResponseHeader(
       "Set-Cookie",
-      `${PREVIEW_COOKIE}=1; Path=/; Max-Age=2592000; SameSite=Lax; Secure; HttpOnly`,
+      `${previewCookie}=1; Path=/; Max-Age=2592000; SameSite=Lax; Secure; HttpOnly`,
     );
     return result;
   });
@@ -119,21 +117,5 @@ export const chatAboutDomain = createServerFn({ method: "POST" })
       .parse(input),
   )
   .handler(async ({ data }) => {
-    const key = process.env.LOVABLE_API_KEY;
-    if (!key) throw new Error("LOVABLE_API_KEY not configured");
-    const gateway = createLovableAiGatewayProvider(key);
-    const model = gateway("openai/gpt-5.5");
-
-    const { text } = await generateText({
-      model,
-      messages: [
-        {
-          role: "system",
-          content: `You are DomainIQ, an AI domain-investment advisor. Answer the user's questions about the following analysis. Be concise, specific, and cite the numbers from the report. Report JSON:\n\n${JSON.stringify(data.report).slice(0, 12000)}`,
-        },
-        ...data.history,
-        { role: "user", content: data.message },
-      ],
-    });
-    return { text };
+    return chatAboutAnalysis(data);
   });

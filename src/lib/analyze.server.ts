@@ -196,3 +196,38 @@ export async function runAnalysis(domain: string): Promise<AnalysisResult> {
     return { signals, analysis: fallbackAnalysis(signals) };
   }
 }
+
+export async function chatAboutAnalysis(input: {
+  report: unknown;
+  history: { role: "user" | "assistant"; content: string }[];
+  message: string;
+}) {
+  const key = process.env.LOVABLE_API_KEY;
+  if (!key) {
+    return {
+      text: "I can summarize this report from the visible figures: focus on the overall score, recommendation, valuation range, and the risk bullets before deciding whether to buy.",
+    };
+  }
+
+  try {
+    const gateway = createLovableAiGatewayProvider(key);
+    const model = gateway("openai/gpt-4o-mini");
+    const { text } = await generateText({
+      model,
+      messages: [
+        {
+          role: "system",
+          content: `You are DomainIQ, an AI domain-investment advisor. Answer the user's questions about the following analysis. Be concise, specific, and cite the numbers from the report. Report JSON:\n\n${JSON.stringify(input.report).slice(0, 12000)}`,
+        },
+        ...input.history,
+        { role: "user", content: input.message },
+      ],
+    });
+    return { text };
+  } catch (error) {
+    console.error("Domain analysis chat fallback used", error instanceof Error ? error.message : error);
+    return {
+      text: "The chat analyst is temporarily unavailable, but the report is still usable. Review the score, recommendation, valuation range, strengths, weaknesses, and risks shown above before taking action.",
+    };
+  }
+}
