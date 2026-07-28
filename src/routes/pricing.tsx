@@ -96,7 +96,7 @@ function PricingPage() {
           <FAQ q="Do credits expire?" a="No. Your 500 credits stay in your account until you use them." />
           <FAQ q="Can I try before I pay?" a="Yes — anonymous visitors get one free preview report. Sign up and pay to unlock the full 500." />
           <FAQ q="What if I need more than 500?" a="Contact us — bulk top-up packs and API access are available on request." />
-          <FAQ q="Refunds?" a={<>See our <Link to="/refund" className="underline">refund policy</Link>: full refund within 7 days if fewer than 10 credits used.</>} />
+          <FAQ q="Refunds?" a={<>See our <Link to="/refund" className="underline">refund policy</Link>: full refund within 7 days if fewer than 2 credits used.</>} />
         </div>
       </section>
     </PageShell>
