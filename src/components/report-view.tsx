@@ -22,6 +22,18 @@ import {
 } from "lucide-react";
 
 import { chatAboutDomain, type AnalysisResult } from "@/lib/analyze.functions";
+import { buildReportModel } from "@/lib/report-model";
+import {
+  SummaryStrip,
+  OwnershipSection,
+  ConclusionBlock,
+  BreakdownAndRadar,
+  MarketAndBuyers,
+  ValuationSections,
+  AppendixSections,
+  SectionCard,
+  Bar,
+} from "@/components/report-sections";
 
 type ChatMsg = { role: "user" | "assistant"; content: string };
 
@@ -52,6 +64,7 @@ function recColor(rec: string) {
 export function ReportView({ result }: { result: AnalysisResult }) {
   const { signals, analysis } = result;
   const [exporting, setExporting] = useState(false);
+  const model = useMemo(() => buildReportModel(result), [result]);
 
   async function onExport() {
     setExporting(true);
@@ -65,12 +78,12 @@ export function ReportView({ result }: { result: AnalysisResult }) {
 
   return (
     <div className="mt-12 space-y-6">
-      {/* Header hero */}
+      {/* 01 — Domain summary */}
       <div className="panel overflow-hidden">
         <div className="grid gap-6 p-8 md:grid-cols-[1fr_auto] md:items-start">
           <div>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Globe2 className="h-3.5 w-3.5" /> Analyzing
+              <Globe2 className="h-3.5 w-3.5" /> Domain intelligence report
             </div>
             <h2 className="mt-1 font-display text-3xl font-semibold md:text-4xl">
               {signals.domain}
@@ -111,13 +124,19 @@ export function ReportView({ result }: { result: AnalysisResult }) {
 
           <ScoreDial score={analysis.overallScore} />
         </div>
+        <div className="border-t border-border/60 bg-card/30 p-6">
+          <SummaryStrip model={model} />
+        </div>
       </div>
 
-      {/* Executive summary + strengths/weaknesses */}
+      {/* 02 — Ownership & registration */}
+      <OwnershipSection model={model} />
+
+      {/* 03 — Executive summary + strengths/weaknesses */}
       <div className="grid gap-6 md:grid-cols-3">
         <div className="panel p-6 md:col-span-2">
           <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            Executive Summary
+            <span className="mr-2 font-mono">03</span> Executive Summary
           </h3>
           <p className="text-sm leading-relaxed text-foreground/90">{analysis.executiveSummary}</p>
 
@@ -143,6 +162,8 @@ export function ReportView({ result }: { result: AnalysisResult }) {
               items={analysis.weaknesses}
             />
           </div>
+
+          <ConclusionBlock model={model} />
         </div>
 
         <div className="panel p-6">
@@ -171,9 +192,14 @@ export function ReportView({ result }: { result: AnalysisResult }) {
         </div>
       </div>
 
-      {/* Agent grid */}
+      {/* 04 + 05 — Score breakdown and radar */}
+      <BreakdownAndRadar model={model} />
+
+      {/* 06 — Agent grid */}
       <div>
-        <h3 className="mb-4 font-display text-xl font-semibold">Agent reports</h3>
+        <h3 className="mb-4 font-display text-xl font-semibold">
+          <span className="mr-2 font-mono text-sm text-muted-foreground">06</span> Agent analysis
+        </h3>
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {(Object.keys(AGENT_META) as (keyof typeof AGENT_META)[]).map((key) => {
             const meta = AGENT_META[key];
@@ -192,7 +218,8 @@ export function ReportView({ result }: { result: AnalysisResult }) {
                     {agent.score}
                   </div>
                 </div>
-                <p className="text-sm text-muted-foreground">{agent.summary}</p>
+                <Bar value={agent.score} />
+                <p className="mt-3 text-sm text-muted-foreground">{agent.summary}</p>
                 <ul className="mt-3 space-y-1.5 text-xs">
                   {agent.findings.map((f, i) => (
                     <li key={i} className="flex gap-2 text-foreground/80">
@@ -207,27 +234,34 @@ export function ReportView({ result }: { result: AnalysisResult }) {
         </div>
       </div>
 
-      {/* Timeline */}
-      {analysis.timeline.length > 0 && (
-        <div className="panel p-6">
-          <h3 className="mb-4 font-display text-xl font-semibold">Domain lifecycle</h3>
+      {/* 07–09 */}
+      <MarketAndBuyers model={model} />
+
+      {/* 10–16 */}
+      <ValuationSections model={model} />
+
+      {/* 17 — Timeline */}
+      {model.lifecycle.length > 0 && (
+        <SectionCard n={17} title="Domain lifecycle" icon={<History className="h-4 w-4" />}>
           <ol className="relative space-y-4 border-l border-border pl-6">
-            {analysis.timeline
-              .slice()
-              .sort((a, b) => a.year - b.year)
-              .map((t, i) => (
-                <li key={i} className="relative">
-                  <span className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full bg-gradient-brand" />
-                  <div className="font-mono text-xs text-primary">{t.year}</div>
-                  <div className="text-sm">{t.event}</div>
-                </li>
-              ))}
+            {model.lifecycle.map((t, i) => (
+              <li key={i} className="relative">
+                <span className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full bg-gradient-brand" />
+                <div className="font-mono text-xs text-primary">
+                  {t.year} · {t.kind}
+                </div>
+                <div className="text-sm">{t.event}</div>
+              </li>
+            ))}
           </ol>
-        </div>
+        </SectionCard>
       )}
 
-      {/* Raw signals */}
-      <SignalsPanel signals={signals} />
+      {/* 18 — Raw signals */}
+      <SignalsPanel signals={signals} rows={model.rawSignals} />
+
+      {/* 19–21 */}
+      <AppendixSections model={model} />
 
       {/* Chat */}
       <ChatPanel result={result} />
@@ -295,7 +329,13 @@ function BulletList({
   );
 }
 
-function SignalsPanel({ signals }: { signals: AnalysisResult["signals"] }) {
+function SignalsPanel({
+  signals,
+  rows,
+}: {
+  signals: AnalysisResult["signals"];
+  rows: { label: string; value: string }[];
+}) {
   const [open, setOpen] = useState(false);
   return (
     <div className="panel p-6">
@@ -304,11 +344,26 @@ function SignalsPanel({ signals }: { signals: AnalysisResult["signals"] }) {
         className="flex w-full items-center justify-between text-left"
       >
         <div>
-          <h3 className="font-display text-xl font-semibold">Raw signals</h3>
-          <p className="text-xs text-muted-foreground">DNS, HTTP, security headers, Wayback</p>
+          <h3 className="font-display text-xl font-semibold">
+            <span className="mr-2 font-mono text-sm text-muted-foreground">18</span> Raw signals
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            DNS, HTTP headers, security headers, redirects, server, Wayback
+          </p>
         </div>
         <span className="text-xs text-primary">{open ? "Hide" : "Show"}</span>
       </button>
+      <div className="mt-4 grid gap-2 md:grid-cols-2">
+        {rows.map((r) => (
+          <div
+            key={r.label}
+            className="flex items-start justify-between gap-3 rounded-lg border border-border bg-card/50 px-3 py-2 text-xs"
+          >
+            <span className="shrink-0 uppercase tracking-wider text-muted-foreground">{r.label}</span>
+            <span className="break-all text-right font-mono text-foreground/85">{r.value}</span>
+          </div>
+        ))}
+      </div>
       {open && (
         <pre className="mt-4 max-h-96 overflow-auto rounded-lg border border-border bg-background/60 p-4 text-xs">
           {JSON.stringify(signals, null, 2)}
