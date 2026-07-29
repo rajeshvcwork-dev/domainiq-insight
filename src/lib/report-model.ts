@@ -2,7 +2,7 @@
 // Both the Results Page and the PDF render from this single model, so the two
 // stay perfectly in sync. Pure functions only — safe on client and server.
 
-import type { AnalysisResult } from "./analyze.server";
+import type { AnalysisResult } from "./analyze.functions";
 
 export const SCORE_WEIGHTS: { key: AgentKey; label: string; weight: number }[] = [
   { key: "registration", label: "Registration", weight: 20 },
