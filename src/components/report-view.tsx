@@ -329,7 +329,13 @@ function BulletList({
   );
 }
 
-function SignalsPanel({ signals }: { signals: AnalysisResult["signals"] }) {
+function SignalsPanel({
+  signals,
+  rows,
+}: {
+  signals: AnalysisResult["signals"];
+  rows: { label: string; value: string }[];
+}) {
   const [open, setOpen] = useState(false);
   return (
     <div className="panel p-6">
@@ -338,11 +344,26 @@ function SignalsPanel({ signals }: { signals: AnalysisResult["signals"] }) {
         className="flex w-full items-center justify-between text-left"
       >
         <div>
-          <h3 className="font-display text-xl font-semibold">Raw signals</h3>
-          <p className="text-xs text-muted-foreground">DNS, HTTP, security headers, Wayback</p>
+          <h3 className="font-display text-xl font-semibold">
+            <span className="mr-2 font-mono text-sm text-muted-foreground">18</span> Raw signals
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            DNS, HTTP headers, security headers, redirects, server, Wayback
+          </p>
         </div>
         <span className="text-xs text-primary">{open ? "Hide" : "Show"}</span>
       </button>
+      <div className="mt-4 grid gap-2 md:grid-cols-2">
+        {rows.map((r) => (
+          <div
+            key={r.label}
+            className="flex items-start justify-between gap-3 rounded-lg border border-border bg-card/50 px-3 py-2 text-xs"
+          >
+            <span className="shrink-0 uppercase tracking-wider text-muted-foreground">{r.label}</span>
+            <span className="break-all text-right font-mono text-foreground/85">{r.value}</span>
+          </div>
+        ))}
+      </div>
       {open && (
         <pre className="mt-4 max-h-96 overflow-auto rounded-lg border border-border bg-background/60 p-4 text-xs">
           {JSON.stringify(signals, null, 2)}
