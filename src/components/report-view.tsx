@@ -22,6 +22,18 @@ import {
 } from "lucide-react";
 
 import { chatAboutDomain, type AnalysisResult } from "@/lib/analyze.functions";
+import { buildReportModel } from "@/lib/report-model";
+import {
+  SummaryStrip,
+  OwnershipSection,
+  ConclusionBlock,
+  BreakdownAndRadar,
+  MarketAndBuyers,
+  ValuationSections,
+  AppendixSections,
+  SectionCard,
+  Bar,
+} from "@/components/report-sections";
 
 type ChatMsg = { role: "user" | "assistant"; content: string };
 
