@@ -132,16 +132,14 @@ export function ReportView({ result }: { result: AnalysisResult }) {
       </div>
 
 
-      {/* 02 — Ownership & registration */}
-      <OwnershipSection model={model} />
-
-      {/* 03 — Executive summary + strengths/weaknesses */}
+      {/* 07 — Executive summary + strengths/weaknesses */}
       <div className="grid gap-6 md:grid-cols-3">
         <div className="panel p-6 md:col-span-2">
           <h3 className="mb-3 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-            <span className="mr-2 font-mono">03</span> Executive Summary
+            <span className="mr-2 font-mono">07</span> Executive Summary
           </h3>
           <p className="text-sm leading-relaxed text-foreground/90">{analysis.executiveSummary}</p>
+
 
           <div className="mt-6 grid gap-4 md:grid-cols-2">
             <BulletList
