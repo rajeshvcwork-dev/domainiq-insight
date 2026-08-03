@@ -78,56 +78,53 @@ export function ReportView({ result }: { result: AnalysisResult }) {
 
   return (
     <div className="mt-12 space-y-6">
-      {/* 01 — Domain summary */}
-      <div className="panel overflow-hidden">
-        <div className="grid gap-6 p-8 md:grid-cols-[1fr_auto] md:items-start">
-          <div>
-            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-              <Globe2 className="h-3.5 w-3.5" /> Domain intelligence report
-            </div>
-            <h2 className="mt-1 font-display text-3xl font-semibold md:text-4xl">
-              {signals.domain}
-            </h2>
-            <p className="mt-3 max-w-2xl text-muted-foreground">{analysis.headline}</p>
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              <span
-                className={`rounded-full border px-3 py-1 text-xs font-semibold ${recColor(analysis.recommendation)}`}
-              >
-                {analysis.recommendation}
-              </span>
-              <span className="rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground">
-                Est. value ${analysis.estimatedValueUsd.low.toLocaleString()}–
-                {analysis.estimatedValueUsd.high.toLocaleString()}
-              </span>
-              {typeof result.searchCount === "number" && result.searchCount > 1 && (
-                <span className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-                  Analyzed {result.searchCount}× by you
-                </span>
-              )}
-              {typeof result.creditsRemaining === "number" && (
-                <span className="rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground">
-                  {result.isAdmin ? "Admin — unlimited" : `${result.creditsRemaining} credits left`}
-                </span>
-              )}
-              <button
-                type="button"
-                onClick={onExport}
-                disabled={exporting}
-                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-brand px-3 py-1 text-xs font-semibold text-primary-foreground shadow transition hover:opacity-95 disabled:opacity-60"
-              >
-                <Download className="h-3.5 w-3.5" />
-                {exporting ? "Preparing…" : "Download PDF"}
-              </button>
-            </div>
-          </div>
+      {/* Report toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {typeof result.searchCount === "number" && result.searchCount > 1 && (
+            <span className="rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+              Analyzed {result.searchCount}× by you
+            </span>
+          )}
+          {typeof result.creditsRemaining === "number" && (
+            <span className="rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground">
+              {result.isAdmin ? "Admin — unlimited" : `${result.creditsRemaining} credits left`}
+            </span>
+          )}
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/60 px-3 py-1 text-xs text-muted-foreground">
+            <Globe2 className="h-3.5 w-3.5" /> Domain intelligence report
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={onExport}
+          disabled={exporting}
+          className="inline-flex items-center gap-1.5 rounded-full bg-gradient-brand px-4 py-1.5 text-xs font-semibold text-primary-foreground shadow transition hover:opacity-95 disabled:opacity-60"
+        >
+          <Download className="h-3.5 w-3.5" />
+          {exporting ? "Preparing…" : "Download PDF"}
+        </button>
+      </div>
 
+      {/* 01–05 — Identification, availability, recommendation, why, value */}
+      <DecisionHeader model={model} />
 
+      {/* 06 — Executive dashboard */}
+      <ExecutiveDashboard model={model} />
+
+      <div className="panel p-6">
+        <div className="mb-4 flex items-center justify-between gap-4">
+          <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            Headline scores
+          </h3>
           <ScoreDial score={analysis.overallScore} />
         </div>
-        <div className="border-t border-border/60 bg-card/30 p-6">
+        <p className="text-sm text-muted-foreground">{analysis.headline}</p>
+        <div className="mt-5 border-t border-border/60 pt-5">
           <SummaryStrip model={model} />
         </div>
       </div>
+
 
       {/* 02 — Ownership & registration */}
       <OwnershipSection model={model} />
