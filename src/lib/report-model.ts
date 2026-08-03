@@ -80,8 +80,8 @@ export function buildReportModel(result: AnalysisResult) {
     signals.tls.hstsEnabled,
     signals.dns.dnssec,
   ];
-  const availability = dataPoints.filter(Boolean).length / dataPoints.length;
-  const confidence = Math.round(clamp(52 + availability * 42, 40, 96));
+  const availabilityRatio = dataPoints.filter(Boolean).length / dataPoints.length;
+  const confidence = Math.round(clamp(52 + availabilityRatio * 42, 40, 96));
 
   const investmentStars = clamp(Math.round(analysis.overallScore / 20), 1, 5);
   const investmentRating = `${stars(investmentStars)} ${analysis.recommendation}`;
@@ -424,7 +424,7 @@ export function buildReportModel(result: AnalysisResult) {
     { label: "Data sources updated", value: "DNS live · HTTP live · Wayback CDX live" },
     { label: "AI model version", value: AI_MODEL_VERSION },
     { label: "Report version", value: REPORT_VERSION },
-    { label: "Analysis coverage", value: `${Math.round(availability * 100)}% of signal checks returned data` },
+    { label: "Analysis coverage", value: `${Math.round(availabilityRatio * 100)}% of signal checks returned data` },
     { label: "Confidence score", value: `${confidence}%` },
     { label: "Times analyzed by you", value: String(result.searchCount ?? 1) },
   ];
