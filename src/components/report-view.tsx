@@ -266,6 +266,12 @@ export function ReportView({ result }: { result: AnalysisResult }) {
       {/* 18 — Raw signals */}
       <SignalsPanel signals={signals} rows={model.rawSignals} />
 
+      {/* 09 — Supporting evidence */}
+      <SupportingEvidence model={model} />
+
+      {/* 10 — Final verdict */}
+      <FinalVerdict model={model} />
+
       {/* 19–21 */}
       <AppendixSections model={model} />
 
