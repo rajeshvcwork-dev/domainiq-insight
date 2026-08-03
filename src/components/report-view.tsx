@@ -24,6 +24,12 @@ import {
 import { chatAboutDomain, type AnalysisResult } from "@/lib/analyze.functions";
 import { buildReportModel } from "@/lib/report-model";
 import {
+  DecisionHeader,
+  ExecutiveDashboard,
+  SupportingEvidence,
+  FinalVerdict,
+} from "@/components/report-decision";
+import {
   SummaryStrip,
   OwnershipSection,
   ConclusionBlock,
