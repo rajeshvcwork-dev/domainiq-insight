@@ -104,6 +104,87 @@ export type Database = {
         }
         Relationships: []
       }
+      knowledge_articles: {
+        Row: {
+          author_id: string | null
+          best_practices: string
+          body_md: string
+          common_mistakes: string
+          created_at: string
+          executive_summary: string
+          faq: Json
+          id: string
+          introduction: string
+          is_cornerstone: boolean
+          is_featured: boolean
+          is_published: boolean
+          keywords: string[]
+          meta_description: string | null
+          meta_title: string | null
+          published_at: string | null
+          reading_minutes: number
+          related_metrics: string[]
+          section: string
+          slug: string
+          title: string
+          updated_at: string
+          view_count: number
+          why_it_matters: string
+        }
+        Insert: {
+          author_id?: string | null
+          best_practices?: string
+          body_md?: string
+          common_mistakes?: string
+          created_at?: string
+          executive_summary?: string
+          faq?: Json
+          id?: string
+          introduction?: string
+          is_cornerstone?: boolean
+          is_featured?: boolean
+          is_published?: boolean
+          keywords?: string[]
+          meta_description?: string | null
+          meta_title?: string | null
+          published_at?: string | null
+          reading_minutes?: number
+          related_metrics?: string[]
+          section?: string
+          slug: string
+          title: string
+          updated_at?: string
+          view_count?: number
+          why_it_matters?: string
+        }
+        Update: {
+          author_id?: string | null
+          best_practices?: string
+          body_md?: string
+          common_mistakes?: string
+          created_at?: string
+          executive_summary?: string
+          faq?: Json
+          id?: string
+          introduction?: string
+          is_cornerstone?: boolean
+          is_featured?: boolean
+          is_published?: boolean
+          keywords?: string[]
+          meta_description?: string | null
+          meta_title?: string | null
+          published_at?: string | null
+          reading_minutes?: number
+          related_metrics?: string[]
+          section?: string
+          slug?: string
+          title?: string
+          updated_at?: string
+          view_count?: number
+          why_it_matters?: string
+        }
+        Relationships: []
+      }
       payment_orders: {
         Row: {
           amount_paise: number
@@ -182,6 +263,115 @@ export type Database = {
         }
         Relationships: []
       }
+      refund_messages: {
+        Row: {
+          author_id: string | null
+          author_role: string
+          body: string
+          created_at: string
+          id: string
+          is_internal: boolean
+          request_id: string
+        }
+        Insert: {
+          author_id?: string | null
+          author_role?: string
+          body: string
+          created_at?: string
+          id?: string
+          is_internal?: boolean
+          request_id: string
+        }
+        Update: {
+          author_id?: string | null
+          author_role?: string
+          body?: string
+          created_at?: string
+          id?: string
+          is_internal?: boolean
+          request_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "refund_messages_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "refund_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      refund_requests: {
+        Row: {
+          admin_note: string | null
+          ai_recommendation: string | null
+          ai_summary: string | null
+          created_at: string
+          credits_consumed: number
+          customer_email: string | null
+          days_since_payment: number | null
+          decided_at: string | null
+          decided_by: string | null
+          eligibility_notes: string | null
+          id: string
+          meets_standard_policy: boolean
+          order_id: string | null
+          reason: string
+          refund_amount_paise: number | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          admin_note?: string | null
+          ai_recommendation?: string | null
+          ai_summary?: string | null
+          created_at?: string
+          credits_consumed?: number
+          customer_email?: string | null
+          days_since_payment?: number | null
+          decided_at?: string | null
+          decided_by?: string | null
+          eligibility_notes?: string | null
+          id?: string
+          meets_standard_policy?: boolean
+          order_id?: string | null
+          reason: string
+          refund_amount_paise?: number | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          admin_note?: string | null
+          ai_recommendation?: string | null
+          ai_summary?: string | null
+          created_at?: string
+          credits_consumed?: number
+          customer_email?: string | null
+          days_since_payment?: number | null
+          decided_at?: string | null
+          decided_by?: string | null
+          eligibility_notes?: string | null
+          id?: string
+          meets_standard_policy?: boolean
+          order_id?: string | null
+          reason?: string
+          refund_amount_paise?: number | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "refund_requests_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "payment_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -208,6 +398,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      bump_article_views: { Args: { _slug: string }; Returns: undefined }
       consume_credit: { Args: { _domain: string }; Returns: number }
       has_role: {
         Args: {
