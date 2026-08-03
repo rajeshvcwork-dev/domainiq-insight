@@ -461,15 +461,167 @@ export function buildReportModel(result: AnalysisResult) {
     },
   ];
 
+  // ---------- Decision layer: the mandatory investment-decision hierarchy ----------
+  const isResolving = signals.dns.a.length > 0 || signals.dns.aaaa.length > 0 || signals.dns.ns.length > 0;
+  const availability = {
+    status: isResolving
+      ? signals.http.reachable
+        ? ("registered_active" as const)
+        : ("registered_idle" as const)
+      : ("likely_available" as const),
+    label: isResolving
+      ? signals.http.reachable
+        ? "Registered — live website detected"
+        : "Registered — no live website"
+      : "No DNS delegation found — likely available or expired",
+    detail: isResolving
+      ? signals.http.reachable
+        ? `The domain resolves and serves content over ${signals.tls.hasHttps ? "HTTPS" : "HTTP"}. Acquisition means buying from the current owner.`
+        : "The domain is delegated but serves no reachable website. This is typical of parked, held or recently dropped names."
+      : "No nameservers or address records were returned, which usually means the domain is unregistered or has just expired. Confirm at a registrar before making an offer.",
+    acquisitionPath: isResolving
+      ? "Aftermarket / private acquisition"
+      : "Standard registration or drop-catch",
+  };
+
+  const verdict: "Buy" | "Consider Buying" | "Hold" | "Wait" | "Avoid" =
+    analysis.overallScore >= 78
+      ? "Buy"
+      : analysis.overallScore >= 64
+        ? "Consider Buying"
+        : analysis.overallScore >= 52
+          ? "Hold"
+          : analysis.overallScore >= 38
+            ? "Wait"
+            : "Avoid";
+
+  const verdictHeadline: Record<typeof verdict, string> = {
+    Buy: "Fundamentals justify acquiring this domain within the indicated range.",
+    "Consider Buying": "Worth acquiring, but only on disciplined pricing.",
+    Hold: "No urgency. Track it and re-evaluate before committing capital.",
+    Wait: "Material gaps remain. Wait for a better price or clearer evidence.",
+    Avoid: "The risk-adjusted case does not support acquisition today.",
+  };
+
+  const verdictReasons = [
+    `Composite intelligence score of ${Math.round(analysis.overallScore)}/100 across seven specialist agents.`,
+    `Brand strength ${brandScore}/100 and commercial appeal ${agents.valuation.score}/100 drive most of the upside.`,
+    `Security and technical posture score ${agents.security.score}/100 and ${agents.technical.score}/100 respectively.`,
+    `Resale liquidity of ${liquidityScore}/10 on .${tld || "n/a"} sets how quickly capital can be recovered.`,
+    analysis.risks[0] ? `Primary risk: ${analysis.risks[0]}` : "No dominant single risk was isolated.",
+  ];
+
+  const confidenceLabel = confidence >= 80 ? "High" : confidence >= 62 ? "Moderate" : "Limited";
+
+  const decisionValue = {
+    estimated: `${money(low)} – ${money(high)}`,
+    purchaseRange: `${money(low * 0.7)} – ${money(low * 0.93)}`,
+    walkAway: pricing.maximumOffer,
+    confidence,
+    confidenceLabel,
+    confidenceBasis: `${Math.round(availabilityRatio * 100)}% of independent signal checks returned usable data.`,
+  };
+
+  const dashboard: { label: string; value: string; score?: number; metric?: string }[] = [
+    { label: "Investment verdict", value: verdict, metric: "recommendation" },
+    { label: "Availability", value: availability.acquisitionPath, metric: "availability" },
+    { label: "Estimated value", value: decisionValue.estimated, metric: "valuation" },
+    { label: "Decision confidence", value: `${confidence}% (${confidenceLabel})`, metric: "confidence" },
+    { label: "Brandability", value: `${brandScore}/100`, score: brandScore, metric: "brandability" },
+    { label: "SEO & discoverability", value: `${agents.seo.score}/100`, score: agents.seo.score, metric: "seo" },
+    { label: "Security posture", value: `${agents.security.score}/100`, score: agents.security.score, metric: "security" },
+    { label: "Technical health", value: `${agents.technical.score}/100`, score: agents.technical.score, metric: "technical" },
+    { label: "Domain age", value: registration.domainAge, metric: "domain-age" },
+    { label: "WHOIS privacy", value: registration.whoisPrivacy, metric: "whois" },
+    { label: "DNSSEC", value: registration.dnssec, metric: "dnssec" },
+    {
+      label: "Trademark risk",
+      value: riskMatrix.find((r) => r.label === "Trademark risk")?.level ?? "Low",
+      metric: "trademark",
+    },
+    { label: "Resale liquidity", value: `${liquidityScore}/10`, metric: "liquidity" },
+    { label: "Market demand", value: demand, metric: "valuation" },
+  ];
+
+  const evidence: { claim: string; support: string[]; metric?: string }[] = [
+    {
+      claim: `Availability: ${availability.label}`,
+      metric: "availability",
+      support: [
+        `A records: ${signals.dns.a.join(", ") || "none"}`,
+        `Nameservers: ${signals.dns.ns.join(", ") || "none"}`,
+        `HTTP probe: ${signals.http.status ? `status ${signals.http.status}` : "unreachable"}`,
+      ],
+    },
+    {
+      claim: `Operating history supports a ${agents.history.score}/100 history score`,
+      metric: "history",
+      support: [
+        `First archive snapshot: ${formatDate(firstSnap)}`,
+        `Most recent snapshot: ${formatDate(lastSnap)}`,
+        `Years indexed by the Internet Archive: ${signals.wayback.totalYearsIndexed ?? 0}`,
+      ],
+    },
+    {
+      claim: `Security score of ${agents.security.score}/100`,
+      metric: "security",
+      support: [
+        `HTTPS: ${signals.tls.hasHttps ? "enabled" : "not confirmed"}`,
+        `HSTS: ${signals.tls.hstsEnabled ? "enabled" : "not set"}`,
+        `DNSSEC: ${signals.dns.dnssec ? "validated" : "not detected"}`,
+      ],
+    },
+    {
+      claim: `Valuation band of ${decisionValue.estimated}`,
+      metric: "valuation",
+      support: [
+        `Extension liquidity for .${tld || "n/a"}: ${tldLiquidity.toFixed(1)}/10`,
+        `Core name length: ${core.length} characters`,
+        analysis.estimatedValueUsd.reasoning,
+      ],
+    },
+    {
+      claim: `Brand strength of ${brandScore}/100`,
+      metric: "brandability",
+      support: agents.brand.findings.slice(0, 3),
+    },
+    {
+      claim: `Technical readiness of ${agents.technical.score}/100`,
+      metric: "technical",
+      support: agents.technical.findings.slice(0, 3),
+    },
+  ];
+
+  const finalVerdict = {
+    verdict,
+    headline: verdictHeadline[verdict],
+    body: [
+      `${domain} scores ${Math.round(analysis.overallScore)}/100 overall with ${confidence}% decision confidence (${confidenceLabel.toLowerCase()}).`,
+      `${availability.label}. ${availability.detail}`,
+      `Indicative fair value is ${decisionValue.estimated}; disciplined buyers should target ${decisionValue.purchaseRange} and walk away above ${decisionValue.walkAway}.`,
+      analysis.risks.length
+        ? `Before transacting, resolve: ${analysis.risks.slice(0, 2).join(" ")}`
+        : "No blocking risks were identified, but trademark clearance remains mandatory.",
+    ].join(" "),
+  };
+
   return {
     domain,
     tld,
     core,
     generatedAt,
     confidence,
+    confidenceLabel,
     investmentRating,
     investmentStars,
     domainStatus,
+    availability,
+    verdict,
+    verdictReasons,
+    decisionValue,
+    dashboard,
+    evidence,
+    finalVerdict,
     registration,
     executiveConclusion,
     breakdown,
@@ -494,6 +646,7 @@ export function buildReportModel(result: AnalysisResult) {
     methodology,
   };
 }
+
 
 function marketDemandLabel(overall: number, tld: string) {
   if (overall >= 70 && tld === "com") return "High";
