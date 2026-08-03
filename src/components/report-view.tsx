@@ -193,8 +193,13 @@ export function ReportView({ result }: { result: AnalysisResult }) {
         </div>
       </div>
 
-      {/* 04 + 05 — Score breakdown and radar */}
+      {/* 08 — Due diligence */}
+      <h3 className="pt-2 font-display text-xl font-semibold">
+        <span className="mr-2 font-mono text-sm text-muted-foreground">08</span> Due diligence
+      </h3>
+      <OwnershipSection model={model} />
       <BreakdownAndRadar model={model} />
+
 
       {/* 06 — Agent grid */}
       <div>
