@@ -59,7 +59,13 @@ function ArticleCard({ article }: { article: ArticleListItem }) {
 }
 
 function KnowledgeIndex() {
-  const data = Route.useLoaderData();
+  const data = Route.useLoaderData() as {
+    all: ArticleListItem[];
+    cornerstone: ArticleListItem[];
+    featured: ArticleListItem[];
+    popular: ArticleListItem[];
+    latest: ArticleListItem[];
+  };
 
   return (
     <PageShell>
