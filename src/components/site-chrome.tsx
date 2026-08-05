@@ -35,6 +35,7 @@ function displayName(session: HeaderSession) {
 
 /** Fixed primary navigation — identical on every page. */
 export const NAV_LINKS = [
+  { to: "/knowledge", label: "Knowledge Center" },
   { to: "/pricing", label: "Pricing" },
   { to: "/expired-domain-checker", label: "Expired Domains" },
   { to: "/domain-valuation", label: "Valuation" },
@@ -166,6 +167,7 @@ export function SiteFooter() {
         <div>
           <div className="font-semibold text-foreground mb-2">Company</div>
           <ul className="space-y-1.5 text-muted-foreground">
+            <li><Link to="/knowledge" className="hover:text-foreground">Knowledge Center</Link></li>
             <li><Link to="/pricing" className="hover:text-foreground">Pricing</Link></li>
             <li><Link to="/contact" className="hover:text-foreground">Contact</Link></li>
           </ul>
