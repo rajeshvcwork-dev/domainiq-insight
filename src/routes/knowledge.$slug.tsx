@@ -84,7 +84,7 @@ function Block({ title, body }: { title: string; body: string }) {
 }
 
 function ArticlePage() {
-  const { article, related } = Route.useLoaderData();
+  const { article, related } = Route.useLoaderData() as { article: Article; related: ArticleListItem[] };
 
   return (
     <PageShell>
