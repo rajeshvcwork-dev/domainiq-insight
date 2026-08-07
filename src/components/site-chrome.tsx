@@ -83,58 +83,62 @@ export function SiteHeader({ session: external }: { session?: HeaderSession }) {
   const session = external ?? internal;
 
   return (
-    <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-      <Link to="/" className="flex items-center gap-2">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-brand">
-          <Gauge className="h-4 w-4 text-primary-foreground" />
-        </div>
-        <span className="font-display text-lg font-semibold tracking-tight">
-          Domain<span className="text-gradient-brand">IQ</span>
-        </span>
-      </Link>
-      <nav className="hidden gap-6 text-sm text-muted-foreground md:flex">
-        {NAV_LINKS.map((l) => (
-          <Link key={l.to} to={l.to} className="transition hover:text-foreground">
-            {l.label}
-          </Link>
-        ))}
-      </nav>
-      <div className="flex items-center gap-2">
-        {session.loading ? (
-          <div className="h-8 w-24 animate-pulse rounded-lg bg-card/60" />
-        ) : session.userEmail ? (
-          <>
-            {session.isAdmin ? (
-              <Link
-                to="/admin"
-                className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary"
-              >
-                <ShieldCheck className="h-3.5 w-3.5" /> Admin
-              </Link>
-            ) : external ? (
-              <span className="inline-flex items-center gap-1 rounded-lg border border-border bg-card/60 px-3 py-1.5 text-xs">
-                <Coins className="h-3.5 w-3.5 text-primary" /> {session.credits}
-              </span>
-            ) : null}
-            <Link
-              to="/account"
-              className="inline-flex items-center gap-1 rounded-lg border border-border bg-card/60 px-3 py-1.5 text-sm hover:border-primary/60"
-            >
-              <User className="h-3.5 w-3.5" /> {displayName(session)}
+    <header className="border-b border-border/60">
+      <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,auto)_1fr_minmax(0,auto)] items-center gap-6 px-6 py-6">
+        <Link to="/" className="flex w-[150px] shrink-0 items-center gap-2">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-brand">
+            <Gauge className="h-4 w-4 text-primary-foreground" />
+          </div>
+          <span className="font-display text-lg font-semibold tracking-tight">
+            Domain<span className="text-gradient-brand">IQ</span>
+          </span>
+        </Link>
+        <nav className="hidden justify-center gap-6 text-sm text-muted-foreground md:flex">
+          {NAV_LINKS.map((l) => (
+            <Link key={l.to} to={l.to} className="whitespace-nowrap transition hover:text-foreground">
+              {l.label}
             </Link>
-          </>
-        ) : (
-          <Link
-            to="/auth"
-            className="rounded-lg border border-border bg-card/60 px-3 py-1.5 text-sm text-foreground/80 transition hover:border-primary/60"
-          >
-            Sign in
-          </Link>
-        )}
+          ))}
+        </nav>
+        <div className="flex min-w-[150px] items-center justify-end gap-2">
+          {session.loading ? (
+            <div className="h-8 w-24 animate-pulse rounded-lg bg-card/60" />
+          ) : session.userEmail ? (
+            <>
+              {session.isAdmin ? (
+                <Link
+                  to="/admin"
+                  className="inline-flex items-center gap-1 rounded-lg border border-primary/40 bg-primary/10 px-3 py-1.5 text-xs font-medium text-primary"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" /> Admin
+                </Link>
+              ) : external ? (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-border bg-card/60 px-3 py-1.5 text-xs">
+                  <Coins className="h-3.5 w-3.5 text-primary" /> {session.credits}
+                </span>
+              ) : null}
+              <Link
+                to="/account"
+                className="inline-flex max-w-[160px] items-center gap-1 truncate rounded-lg border border-border bg-card/60 px-3 py-1.5 text-sm hover:border-primary/60"
+              >
+                <User className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{displayName(session)}</span>
+              </Link>
+            </>
+          ) : (
+            <Link
+              to="/auth"
+              className="whitespace-nowrap rounded-lg border border-border bg-card/60 px-3 py-1.5 text-sm text-foreground/80 transition hover:border-primary/60"
+            >
+              Sign in
+            </Link>
+          )}
+        </div>
       </div>
     </header>
   );
 }
+
 
 
 export function SiteFooter() {
