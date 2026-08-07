@@ -57,7 +57,9 @@ export function DecisionHeader({ model }: { model: ReportModel }) {
           <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-muted-foreground">
             <span className="font-mono">01</span> Domain identification
           </div>
-          <h2 className="mt-1 break-all font-display text-3xl font-semibold md:text-4xl">{model.domain}</h2>
+          <h2 className="mt-1 break-all font-display text-3xl font-semibold md:text-4xl">
+            {model.domain}
+          </h2>
 
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card/60 px-3 py-1 text-xs">
@@ -81,7 +83,9 @@ export function DecisionHeader({ model }: { model: ReportModel }) {
               </span>
               <MetricLink metric="recommendation" />
             </div>
-            <p className="mt-3 text-sm font-medium text-foreground/90">{model.finalVerdict.headline}</p>
+            <p className="mt-3 text-sm font-medium text-foreground/90">
+              {model.finalVerdict.headline}
+            </p>
 
             <div className="mt-4 text-xs uppercase tracking-wider text-muted-foreground">
               <span className="font-mono">04</span> Why
@@ -131,7 +135,9 @@ export function DecisionHeader({ model }: { model: ReportModel }) {
               style={{ width: `${model.decisionValue.confidence}%` }}
             />
           </div>
-          <p className="mt-2 text-[11px] text-muted-foreground">{model.decisionValue.confidenceBasis}</p>
+          <p className="mt-2 text-[11px] text-muted-foreground">
+            {model.decisionValue.confidenceBasis}
+          </p>
         </div>
       </div>
     </div>
@@ -153,13 +159,20 @@ export function ExecutiveDashboard({ model }: { model: ReportModel }) {
         {model.dashboard.map((item) => (
           <div key={item.label} className="rounded-xl border border-border/70 bg-card/40 p-4">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] uppercase tracking-wider text-muted-foreground">{item.label}</span>
+              <span className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                {item.label}
+              </span>
               <MetricLink metric={item.metric} />
             </div>
-            <div className="mt-1.5 font-display text-base font-semibold text-foreground">{item.value}</div>
+            <div className="mt-1.5 font-display text-base font-semibold text-foreground">
+              {item.value}
+            </div>
             {typeof item.score === "number" && (
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border/40">
-                <div className="h-full rounded-full bg-gradient-brand" style={{ width: `${item.score}%` }} />
+                <div
+                  className="h-full rounded-full bg-gradient-brand"
+                  style={{ width: `${item.score}%` }}
+                />
               </div>
             )}
           </div>
@@ -175,7 +188,7 @@ export function SupportingEvidence({ model }: { model: ReportModel }) {
     <section className="panel p-6">
       <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
         <ListChecks className="h-4 w-4" />
-        <span className="font-mono">09</span> Supporting evidence
+        Supporting evidence
       </h3>
       <p className="mt-1 text-xs text-muted-foreground">
         Every claim in this report traces back to an observed signal collected at scan time.
@@ -219,7 +232,8 @@ export function FinalVerdict({ model }: { model: ReportModel }) {
           {model.verdict}
         </span>
         <span className="text-sm text-muted-foreground">
-          {model.decisionValue.confidence}% decision confidence · {model.decisionValue.confidenceLabel}
+          {model.decisionValue.confidence}% decision confidence ·{" "}
+          {model.decisionValue.confidenceLabel}
         </span>
       </div>
       <p className="mt-4 text-sm leading-relaxed text-foreground/90">{model.finalVerdict.body}</p>
@@ -227,7 +241,8 @@ export function FinalVerdict({ model }: { model: ReportModel }) {
         to="/knowledge"
         className="mt-5 inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline"
       >
-        <BookOpen className="h-3.5 w-3.5" /> Learn how to interpret this report in the Knowledge Center
+        <BookOpen className="h-3.5 w-3.5" /> Learn how to interpret this report in the Knowledge
+        Center
       </Link>
     </section>
   );
