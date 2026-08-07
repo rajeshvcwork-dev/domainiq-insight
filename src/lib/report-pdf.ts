@@ -30,8 +30,16 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
 
   /* ---------------- primitives ---------------- */
 
+  /** Never expose third-party AI vendor names in the deliverable. */
+  const scrub = (text: string) =>
+    String(text ?? "")
+      .replace(/\bopen\s?ai\b(?!\.)/gi, "DomainIQ AI")
+      .replace(/\bgpt[-\s]?[\w.]*/gi, "DomainIQ Ensemble")
+      .replace(/\b(anthropic|claude|gemini|llama|mistral)\b/gi, "DomainIQ Ensemble");
+
   const setFill = (c: { r: number; g: number; b: number }) => doc.setFillColor(c.r, c.g, c.b);
   const setText = (c: { r: number; g: number; b: number }) => doc.setTextColor(c.r, c.g, c.b);
+
 
   function pageChrome() {
     setFill(BRAND);
