@@ -334,7 +334,7 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
     ["Investment verdict", model.verdict],
     ["Decision confidence", `${model.confidence}% (${model.confidenceLabel})`],
     ["Overall score", `${Math.round(analysis.overallScore)} / 100`],
-    ["Investment rating", model.investmentRating],
+    ["Investment rating", `${model.investmentStars} of 5 stars`],
     ["Estimated value", model.decisionValue.estimated],
     ["Availability", model.availability.label],
   ];
