@@ -468,7 +468,7 @@ export function ReportView({ result }: { result: AnalysisResult }) {
         <p className="mt-3 text-sm text-muted-foreground">{model.liquidity.explanation}</p>
 
         <div className="mt-6 space-y-3">
-          <Disclosure title="Comparable sales" subtitle="AI-modelled aftermarket comparables" metric-hint="">
+          <Disclosure title="Comparable sales" subtitle="AI-modelled aftermarket comparables">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead className="text-xs uppercase tracking-wider text-muted-foreground">
