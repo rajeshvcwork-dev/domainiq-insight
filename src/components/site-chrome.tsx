@@ -24,7 +24,10 @@ export const GUEST_SESSION: HeaderSession = {
 
 function displayName(session: HeaderSession) {
   if (session.userName?.trim()) return session.userName.trim().split(/\s+/)[0];
-  const emailPrefix = session.userEmail?.split("@")[0]?.replace(/[._-]+/g, " ").trim();
+  const emailPrefix = session.userEmail
+    ?.split("@")[0]
+    ?.replace(/[._-]+/g, " ")
+    .trim();
   if (!emailPrefix) return "Account";
   return emailPrefix
     .split(/\s+/)
@@ -64,8 +67,10 @@ export function SiteHeader({ session: external }: { session?: HeaderSession }) {
         loading: false,
         userEmail: data.session.user.email ?? null,
         userName:
-          (typeof data.session.user.user_metadata?.full_name === "string" && data.session.user.user_metadata.full_name) ||
-          (typeof data.session.user.user_metadata?.name === "string" && data.session.user.user_metadata.name) ||
+          (typeof data.session.user.user_metadata?.full_name === "string" &&
+            data.session.user.user_metadata.full_name) ||
+          (typeof data.session.user.user_metadata?.name === "string" &&
+            data.session.user.user_metadata.name) ||
           null,
         credits: 0,
         status: "active",
@@ -95,7 +100,11 @@ export function SiteHeader({ session: external }: { session?: HeaderSession }) {
         </Link>
         <nav className="hidden justify-center gap-6 text-sm text-muted-foreground md:flex">
           {NAV_LINKS.map((l) => (
-            <Link key={l.to} to={l.to} className="whitespace-nowrap transition hover:text-foreground">
+            <Link
+              key={l.to}
+              to={l.to}
+              className="whitespace-nowrap transition hover:text-foreground"
+            >
               {l.label}
             </Link>
           ))}
@@ -139,8 +148,6 @@ export function SiteHeader({ session: external }: { session?: HeaderSession }) {
   );
 }
 
-
-
 export function SiteFooter() {
   return (
     <footer className="border-t border-border/60 mt-16">
@@ -161,28 +168,76 @@ export function SiteFooter() {
         <div>
           <div className="font-semibold text-foreground mb-2">Tools</div>
           <ul className="space-y-1.5 text-muted-foreground">
-            <li><Link to="/expired-domain-checker" className="hover:text-foreground">Expired domain checker</Link></li>
-            <li><Link to="/domain-history" className="hover:text-foreground">Domain history lookup</Link></li>
-            <li><Link to="/domain-valuation" className="hover:text-foreground">Domain valuation</Link></li>
-            <li><Link to="/backlink-checker" className="hover:text-foreground">Backlink checker</Link></li>
-            <li><Link to="/is-expired-domain-worth-buying" className="hover:text-foreground">Is this domain worth buying?</Link></li>
+            <li>
+              <Link to="/expired-domain-checker" className="hover:text-foreground">
+                Expired domain checker
+              </Link>
+            </li>
+            <li>
+              <Link to="/domain-history" className="hover:text-foreground">
+                Domain history lookup
+              </Link>
+            </li>
+            <li>
+              <Link to="/domain-valuation" className="hover:text-foreground">
+                Domain valuation
+              </Link>
+            </li>
+            <li>
+              <Link to="/backlink-checker" className="hover:text-foreground">
+                Backlink checker
+              </Link>
+            </li>
+            <li>
+              <Link to="/is-expired-domain-worth-buying" className="hover:text-foreground">
+                Is this domain worth buying?
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
           <div className="font-semibold text-foreground mb-2">Company</div>
           <ul className="space-y-1.5 text-muted-foreground">
-            <li><Link to="/knowledge" className="hover:text-foreground">Knowledge Center</Link></li>
-            <li><Link to="/pricing" className="hover:text-foreground">Pricing</Link></li>
-            <li><Link to="/contact" className="hover:text-foreground">Contact</Link></li>
+            <li>
+              <Link to="/knowledge" className="hover:text-foreground">
+                Knowledge Center
+              </Link>
+            </li>
+            <li>
+              <Link to="/pricing" className="hover:text-foreground">
+                Pricing
+              </Link>
+            </li>
+            <li>
+              <Link to="/contact" className="hover:text-foreground">
+                Contact
+              </Link>
+            </li>
           </ul>
         </div>
         <div>
           <div className="font-semibold text-foreground mb-2">Legal</div>
           <ul className="space-y-1.5 text-muted-foreground">
-            <li><Link to="/terms" className="hover:text-foreground">Terms &amp; Conditions</Link></li>
-            <li><Link to="/privacy" className="hover:text-foreground">Privacy Policy</Link></li>
-            <li><Link to="/refund" className="hover:text-foreground">Refund Policy</Link></li>
-            <li><Link to="/cancellation" className="hover:text-foreground">Cancellation Policy</Link></li>
+            <li>
+              <Link to="/terms" className="hover:text-foreground">
+                Terms &amp; Conditions
+              </Link>
+            </li>
+            <li>
+              <Link to="/privacy" className="hover:text-foreground">
+                Privacy Policy
+              </Link>
+            </li>
+            <li>
+              <Link to="/refund" className="hover:text-foreground">
+                Refund Policy
+              </Link>
+            </li>
+            <li>
+              <Link to="/cancellation" className="hover:text-foreground">
+                Cancellation Policy
+              </Link>
+            </li>
           </ul>
         </div>
       </div>

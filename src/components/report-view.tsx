@@ -50,8 +50,14 @@ const VERDICT_STYLE: Record<string, { dot: string; chip: string }> = {
     dot: "🟢",
     chip: "bg-[oklch(0.72_0.18_155)]/15 text-[oklch(0.85_0.18_155)] border-[oklch(0.72_0.18_155)]/40",
   },
-  "Consider Buying": { dot: "🟡", chip: "bg-[oklch(0.85_0.17_95)]/15 text-[oklch(0.9_0.17_95)] border-[oklch(0.85_0.17_95)]/40" },
-  Hold: { dot: "🟠", chip: "bg-[oklch(0.78_0.16_60)]/15 text-[oklch(0.88_0.16_60)] border-[oklch(0.78_0.16_60)]/40" },
+  "Consider Buying": {
+    dot: "🟡",
+    chip: "bg-[oklch(0.85_0.17_95)]/15 text-[oklch(0.9_0.17_95)] border-[oklch(0.85_0.17_95)]/40",
+  },
+  Hold: {
+    dot: "🟠",
+    chip: "bg-[oklch(0.78_0.16_60)]/15 text-[oklch(0.88_0.16_60)] border-[oklch(0.78_0.16_60)]/40",
+  },
   Wait: { dot: "🔵", chip: "bg-primary/15 text-primary border-primary/40" },
   Avoid: { dot: "🔴", chip: "bg-destructive/15 text-destructive-foreground border-destructive/40" },
 };
@@ -219,19 +225,33 @@ export function ReportView({ result }: { result: AnalysisResult }) {
       </div>
 
       {/* STEP 1 */}
-      <Step n={1} title="Is this domain available?" question="Immediate decision information" icon={<BadgeCheck className="h-4 w-4" />}>
-        <h2 className="break-all font-display text-3xl font-semibold md:text-4xl">{model.domain}</h2>
+      <Step
+        n={1}
+        title="Is this domain available?"
+        question="Immediate decision information"
+        icon={<BadgeCheck className="h-4 w-4" />}
+      >
+        <h2 className="break-all font-display text-3xl font-semibold md:text-4xl">
+          {model.domain}
+        </h2>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Stat label="Domain name" value={model.domain} />
           <Stat label="Extension" value={`.${model.tld || "—"}`} />
-          <Stat label="Availability status" value={model.availability.label} metric="availability" />
+          <Stat
+            label="Availability status"
+            value={model.availability.label}
+            metric="availability"
+          />
           <Stat label="Registrar" value={model.registration.registrar} metric="whois" />
           <Stat label="Expiry date" value={model.registration.expiryDate} />
           <Stat label="Domain age" value={model.registration.domainAge} metric="domain-age" />
         </div>
-        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{model.availability.detail}</p>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+          {model.availability.detail}
+        </p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Acquisition path: <span className="text-foreground/80">{model.availability.acquisitionPath}</span>
+          Acquisition path:{" "}
+          <span className="text-foreground/80">{model.availability.acquisitionPath}</span>
         </p>
       </Step>
 
@@ -244,28 +264,45 @@ export function ReportView({ result }: { result: AnalysisResult }) {
         accent
       >
         <div className="flex flex-wrap items-center gap-3">
-          <span className={`rounded-full border px-4 py-1.5 font-display text-lg font-semibold ${verdictStyle.chip}`}>
+          <span
+            className={`rounded-full border px-4 py-1.5 font-display text-lg font-semibold ${verdictStyle.chip}`}
+          >
             {verdictStyle.dot} {model.verdict}
           </span>
           <MetricLink metric="recommendation" />
         </div>
         <p className="mt-4 text-sm font-medium text-foreground/90">{model.finalVerdict.headline}</p>
 
-        <h4 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Why?</h4>
+        <h4 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Why?
+        </h4>
         <div className="mt-2">
           <Bullets items={model.verdictReasons} />
         </div>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Stat label="Decision confidence" value={`${model.decisionValue.confidence}% · ${model.decisionValue.confidenceLabel}`} metric="confidence" />
-          <Stat label="Estimated market value" value={model.decisionValue.estimated} metric="valuation" />
+          <Stat
+            label="Decision confidence"
+            value={`${model.decisionValue.confidence}% · ${model.decisionValue.confidenceLabel}`}
+            metric="confidence"
+          />
+          <Stat
+            label="Estimated market value"
+            value={model.decisionValue.estimated}
+            metric="valuation"
+          />
           <Stat label="Suggested purchase price" value={model.decisionValue.purchaseRange} />
           <Stat label="Suggested maximum offer" value={model.decisionValue.walkAway} />
         </div>
         <div className="mt-4 h-2 overflow-hidden rounded-full bg-border/40">
-          <div className="h-full rounded-full bg-gradient-brand" style={{ width: `${model.decisionValue.confidence}%` }} />
+          <div
+            className="h-full rounded-full bg-gradient-brand"
+            style={{ width: `${model.decisionValue.confidence}%` }}
+          />
         </div>
-        <p className="mt-2 text-[11px] text-muted-foreground">{model.decisionValue.confidenceBasis}</p>
+        <p className="mt-2 text-[11px] text-muted-foreground">
+          {model.decisionValue.confidenceBasis}
+        </p>
       </Step>
 
       {/* STEP 3 */}
@@ -277,21 +314,48 @@ export function ReportView({ result }: { result: AnalysisResult }) {
       >
         <p className="text-sm leading-relaxed text-foreground/90">{analysis.executiveSummary}</p>
         <div className="mt-6 grid gap-5 md:grid-cols-2">
-          <BulletList icon={<CheckCircle2 className="h-4 w-4 text-[oklch(0.72_0.18_155)]" />} title="Strengths" items={analysis.strengths} />
-          <BulletList icon={<AlertTriangle className="h-4 w-4 text-destructive" />} title="Weaknesses" items={analysis.weaknesses} />
-          <BulletList icon={<AlertTriangle className="h-4 w-4 text-[oklch(0.78_0.16_75)]" />} title="Risks" items={analysis.risks} />
-          <BulletList icon={<TrendingUp className="h-4 w-4 text-primary" />} title="Opportunities" items={analysis.opportunities} />
+          <BulletList
+            icon={<CheckCircle2 className="h-4 w-4 text-[oklch(0.72_0.18_155)]" />}
+            title="Strengths"
+            items={analysis.strengths}
+          />
+          <BulletList
+            icon={<AlertTriangle className="h-4 w-4 text-destructive" />}
+            title="Weaknesses"
+            items={analysis.weaknesses}
+          />
+          <BulletList
+            icon={<AlertTriangle className="h-4 w-4 text-[oklch(0.78_0.16_75)]" />}
+            title="Risks"
+            items={analysis.risks}
+          />
+          <BulletList
+            icon={<TrendingUp className="h-4 w-4 text-primary" />}
+            title="Opportunities"
+            items={analysis.opportunities}
+          />
         </div>
         <div className="mt-6 rounded-lg border border-primary/25 bg-primary/5 p-5">
-          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-primary">AI conclusion</h4>
+          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-primary">
+            AI conclusion
+          </h4>
           <p className="text-sm text-foreground/90">{model.executiveConclusion.aiRecommendation}</p>
-          <p className="mt-2 text-sm text-muted-foreground">{model.executiveConclusion.brandStrength}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{model.executiveConclusion.investmentPotential}</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {model.executiveConclusion.brandStrength}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {model.executiveConclusion.investmentPotential}
+          </p>
         </div>
       </Step>
 
       {/* STEP 4 */}
-      <Step n={4} title="Show me the evidence" question="Executive dashboard and due diligence" icon={<BarChart3 className="h-4 w-4" />}>
+      <Step
+        n={4}
+        title="Show me the evidence"
+        question="Executive dashboard and due diligence"
+        icon={<BarChart3 className="h-4 w-4" />}
+      >
         <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {(Object.keys(AGENT_META) as AgentKey[]).map((key) => {
             const meta = AGENT_META[key];
@@ -303,7 +367,9 @@ export function ReportView({ result }: { result: AnalysisResult }) {
                   <span className="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-wider text-muted-foreground">
                     <Icon className="h-3.5 w-3.5" /> {meta.label}
                   </span>
-                  <span className={`font-display text-lg font-semibold ${scoreColor(agent.score)}`}>{agent.score}</span>
+                  <span className={`font-display text-lg font-semibold ${scoreColor(agent.score)}`}>
+                    {agent.score}
+                  </span>
                 </div>
                 <div className="mt-2">
                   <Bar value={agent.score} />
@@ -320,7 +386,9 @@ export function ReportView({ result }: { result: AnalysisResult }) {
           <Stat label="Analysis date" value={model.generatedAt.toLocaleString()} />
         </div>
 
-        <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Due diligence</h4>
+        <h4 className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Due diligence
+        </h4>
         <div className="space-y-3">
           {(Object.keys(AGENT_META) as AgentKey[]).map((key) => {
             const meta = AGENT_META[key];
@@ -337,17 +405,30 @@ export function ReportView({ result }: { result: AnalysisResult }) {
                     <Stat label="Registrar" value={model.registration.registrar} />
                     <Stat label="Registration date" value={model.registration.registrationDate} />
                     <Stat label="Expiry date" value={model.registration.expiryDate} />
-                    <Stat label="WHOIS privacy" value={model.registration.whoisPrivacy} metric="whois" />
-                    <Stat label="DNS status" value={`${model.registration.dnsStatus} · DNSSEC ${model.registration.dnssec}`} metric="dnssec" />
+                    <Stat
+                      label="WHOIS privacy"
+                      value={model.registration.whoisPrivacy}
+                      metric="whois"
+                    />
+                    <Stat
+                      label="DNS status"
+                      value={`${model.registration.dnsStatus} · DNSSEC ${model.registration.dnssec}`}
+                      metric="dnssec"
+                    />
                     <Stat label="Nameservers" value={model.registration.nameservers.join(", ")} />
                   </div>
                 )}
                 {key === "brand" && (
                   <div className="mt-4">
-                    <div className="text-xs uppercase tracking-wider text-muted-foreground">Best-fit use cases</div>
+                    <div className="text-xs uppercase tracking-wider text-muted-foreground">
+                      Best-fit use cases
+                    </div>
                     <div className="mt-2 grid gap-2 sm:grid-cols-2">
                       {model.useCases.map((u) => (
-                        <div key={u.name} className="flex items-center justify-between rounded-lg border border-border bg-card/50 px-4 py-2 text-sm">
+                        <div
+                          key={u.name}
+                          className="flex items-center justify-between rounded-lg border border-border bg-card/50 px-4 py-2 text-sm"
+                        >
                           <span>{u.name}</span>
                           <span className="text-primary">{u.starLabel}</span>
                         </div>
@@ -358,13 +439,16 @@ export function ReportView({ result }: { result: AnalysisResult }) {
                 {key === "technical" && (
                   <div className="mt-4 grid gap-6 md:grid-cols-2">
                     <div>
-                      <div className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Weighted score breakdown</div>
+                      <div className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">
+                        Weighted score breakdown
+                      </div>
                       <div className="space-y-3">
                         {model.breakdown.map((b) => (
                           <div key={b.key}>
                             <div className="mb-1 flex items-center justify-between text-xs">
                               <span className="font-medium">
-                                {b.label} <span className="text-muted-foreground">({b.weight}%)</span>
+                                {b.label}{" "}
+                                <span className="text-muted-foreground">({b.weight}%)</span>
                               </span>
                               <span className="font-mono text-muted-foreground">{b.score}/100</span>
                             </div>
@@ -374,7 +458,9 @@ export function ReportView({ result }: { result: AnalysisResult }) {
                       </div>
                     </div>
                     <div>
-                      <div className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">Strength radar</div>
+                      <div className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">
+                        Strength radar
+                      </div>
                       <RadarChart data={model.radar} />
                     </div>
                   </div>
@@ -383,7 +469,10 @@ export function ReportView({ result }: { result: AnalysisResult }) {
                   <div className="mt-4">
                     <div className="grid gap-3 md:grid-cols-2">
                       {model.riskMatrix.map((r) => (
-                        <div key={r.label} className="rounded-lg border border-border bg-card/50 p-4">
+                        <div
+                          key={r.label}
+                          className="rounded-lg border border-border bg-card/50 p-4"
+                        >
                           <div className="flex items-center justify-between">
                             <span className="text-sm font-semibold">{r.label}</span>
                             <span className="text-xs text-muted-foreground">{r.level}</span>
@@ -392,7 +481,9 @@ export function ReportView({ result }: { result: AnalysisResult }) {
                         </div>
                       ))}
                     </div>
-                    <div className="mt-4 text-xs uppercase tracking-wider text-muted-foreground">Legal recommendations</div>
+                    <div className="mt-4 text-xs uppercase tracking-wider text-muted-foreground">
+                      Legal recommendations
+                    </div>
                     <div className="mt-2">
                       <Bullets items={model.legalRecommendations} />
                     </div>
@@ -414,9 +505,19 @@ export function ReportView({ result }: { result: AnalysisResult }) {
                 {key === "valuation" && (
                   <div className="mt-4 space-y-4">
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                      <Stat label="Estimated value" value={model.pricing.estimatedValue} metric="valuation" />
-                      <Stat label="Suggested purchase price" value={model.pricing.suggestedPurchase} />
-                      <Stat label="Probability of overpaying" value={model.pricing.overpayProbability} />
+                      <Stat
+                        label="Estimated value"
+                        value={model.pricing.estimatedValue}
+                        metric="valuation"
+                      />
+                      <Stat
+                        label="Suggested purchase price"
+                        value={model.pricing.suggestedPurchase}
+                      />
+                      <Stat
+                        label="Probability of overpaying"
+                        value={model.pricing.overpayProbability}
+                      />
                     </div>
                     <div>
                       <div className="mb-2 text-xs uppercase tracking-wider text-muted-foreground">
@@ -424,9 +525,16 @@ export function ReportView({ result }: { result: AnalysisResult }) {
                       </div>
                       <div className="space-y-2">
                         {model.improvementPlan.items.map((i) => (
-                          <div key={i.action} className="flex items-center justify-between rounded-lg border border-border bg-card/50 px-4 py-2 text-sm">
-                            <span className={i.done ? "text-muted-foreground line-through" : ""}>{i.action}</span>
-                            <span className="text-xs text-primary">{i.done ? "Already in place" : `+${i.impact}`}</span>
+                          <div
+                            key={i.action}
+                            className="flex items-center justify-between rounded-lg border border-border bg-card/50 px-4 py-2 text-sm"
+                          >
+                            <span className={i.done ? "text-muted-foreground line-through" : ""}>
+                              {i.action}
+                            </span>
+                            <span className="text-xs text-primary">
+                              {i.done ? "Already in place" : `+${i.impact}`}
+                            </span>
                           </div>
                         ))}
                       </div>
@@ -459,7 +567,11 @@ export function ReportView({ result }: { result: AnalysisResult }) {
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Stat label="Resale liquidity" value={`${model.liquidity.score}/10`} metric="liquidity" />
-          <Stat label="Negotiation difficulty" value={model.negotiation.difficulty} metric="negotiation" />
+          <Stat
+            label="Negotiation difficulty"
+            value={model.negotiation.difficulty}
+            metric="negotiation"
+          />
           <Stat label="Expected success rate" value={model.negotiation.successRate} />
           <Stat label="Expected negotiation range" value={model.pricing.negotiationRange} />
           <Stat label="Suggested listing price" value={model.pricing.suggestedListing} />
@@ -511,7 +623,10 @@ export function ReportView({ result }: { result: AnalysisResult }) {
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               {model.industries.map((i) => (
-                <span key={i} className="rounded-md border border-border bg-card/60 px-3 py-1 text-xs">
+                <span
+                  key={i}
+                  className="rounded-md border border-border bg-card/60 px-3 py-1 text-xs"
+                >
                   {i}
                 </span>
               ))}
@@ -548,9 +663,17 @@ export function ReportView({ result }: { result: AnalysisResult }) {
       </Step>
 
       {/* STEP 6 */}
-      <Step n={6} title="Final decision" question="End of report" icon={<Target className="h-4 w-4" />} accent>
+      <Step
+        n={6}
+        title="Final decision"
+        question="End of report"
+        icon={<Target className="h-4 w-4" />}
+        accent
+      >
         <div className="flex flex-wrap items-center gap-3">
-          <span className={`rounded-full border px-4 py-1.5 font-display text-lg font-semibold ${verdictStyle.chip}`}>
+          <span
+            className={`rounded-full border px-4 py-1.5 font-display text-lg font-semibold ${verdictStyle.chip}`}
+          >
             {verdictStyle.dot} {model.verdict}
           </span>
           <span className="text-sm text-muted-foreground">
@@ -559,33 +682,55 @@ export function ReportView({ result }: { result: AnalysisResult }) {
         </div>
         <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Stat label="Recommendation" value={model.verdict} metric="recommendation" />
-          <Stat label="Confidence" value={`${model.decisionValue.confidence}%`} metric="confidence" />
+          <Stat
+            label="Confidence"
+            value={`${model.decisionValue.confidence}%`}
+            metric="confidence"
+          />
           <Stat label="Investment rating" value={model.investmentRating} />
         </div>
-        <h4 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Key risks</h4>
+        <h4 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Key risks
+        </h4>
         <div className="mt-2">
-          <Bullets items={analysis.risks.length ? analysis.risks.slice(0, 3) : ["No dominant risk isolated — trademark clearance still required."]} />
+          <Bullets
+            items={
+              analysis.risks.length
+                ? analysis.risks.slice(0, 3)
+                : ["No dominant risk isolated — trademark clearance still required."]
+            }
+          />
         </div>
-        <h4 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Next action</h4>
+        <h4 className="mt-6 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Next action
+        </h4>
         <p className="mt-2 text-sm leading-relaxed text-foreground/90">
-          Acquire below {model.decisionValue.walkAway}, targeting {model.decisionValue.purchaseRange}. Conduct a trademark
-          search before payment and transact through escrow.
+          Acquire below {model.decisionValue.walkAway}, targeting{" "}
+          {model.decisionValue.purchaseRange}. Conduct a trademark search before payment and
+          transact through escrow.
         </p>
         <div className="mt-4">
           <Bullets items={model.nextSteps.slice(0, 4)} />
         </div>
-        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{model.finalVerdict.body}</p>
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+          {model.finalVerdict.body}
+        </p>
       </Step>
 
       {/* Advanced technical details */}
-      <Disclosure title="Advanced technical details" subtitle="Raw signals, DNS, headers, archive history, metadata and methodology">
+      <Disclosure
+        title="Advanced technical details"
+        subtitle="Raw signals, DNS, headers, archive history, metadata and methodology"
+      >
         <div className="grid gap-2 md:grid-cols-2">
           {model.rawSignals.map((r) => (
             <div
               key={r.label}
               className="flex items-start justify-between gap-3 rounded-lg border border-border bg-card/50 px-3 py-2 text-xs"
             >
-              <span className="shrink-0 uppercase tracking-wider text-muted-foreground">{r.label}</span>
+              <span className="shrink-0 uppercase tracking-wider text-muted-foreground">
+                {r.label}
+              </span>
               <span className="break-all text-right font-mono text-foreground/85">{r.value}</span>
             </div>
           ))}
@@ -611,7 +756,9 @@ export function ReportView({ result }: { result: AnalysisResult }) {
 
         <details className="mt-6 rounded-lg border border-border bg-background/50 p-3">
           <summary className="cursor-pointer text-xs text-primary">Raw JSON payload</summary>
-          <pre className="mt-3 max-h-96 overflow-auto text-xs">{JSON.stringify(signals, null, 2)}</pre>
+          <pre className="mt-3 max-h-96 overflow-auto text-xs">
+            {JSON.stringify(signals, null, 2)}
+          </pre>
         </details>
       </Disclosure>
 
@@ -644,7 +791,11 @@ function ChatPanel({ result, model }: { result: AnalysisResult; model: ReportMod
       return res.text;
     },
     onSuccess: (text, userMsg) => {
-      setMessages((m) => [...m, { role: "user", content: userMsg }, { role: "assistant", content: text }]);
+      setMessages((m) => [
+        ...m,
+        { role: "user", content: userMsg },
+        { role: "assistant", content: text },
+      ]);
     },
   });
 
@@ -688,7 +839,9 @@ function ChatPanel({ result, model }: { result: AnalysisResult; model: ReportMod
           <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
             <div
               className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm ${
-                m.role === "user" ? "bg-gradient-brand text-primary-foreground" : "border border-border bg-card/60"
+                m.role === "user"
+                  ? "bg-gradient-brand text-primary-foreground"
+                  : "border border-border bg-card/60"
               }`}
             >
               {m.role === "assistant" ? (
@@ -708,7 +861,10 @@ function ChatPanel({ result, model }: { result: AnalysisResult; model: ReportMod
         )}
       </div>
 
-      <form onSubmit={onSubmit} className="flex items-center gap-2 rounded-lg border border-border bg-card/60 p-2">
+      <form
+        onSubmit={onSubmit}
+        className="flex items-center gap-2 rounded-lg border border-border bg-card/60 p-2"
+      >
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}

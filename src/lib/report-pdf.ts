@@ -40,7 +40,6 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
   const setFill = (c: { r: number; g: number; b: number }) => doc.setFillColor(c.r, c.g, c.b);
   const setText = (c: { r: number; g: number; b: number }) => doc.setTextColor(c.r, c.g, c.b);
 
-
   function pageChrome() {
     setFill(BRAND);
     doc.rect(0, 0, pageW, 42, "F");
@@ -51,7 +50,9 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
     doc.setTextColor(178, 184, 210);
-    doc.text(`Domain Due Diligence Report · ${model.domain}`, pageW - MARGIN, 26, { align: "right" });
+    doc.text(`Domain Due Diligence Report · ${model.domain}`, pageW - MARGIN, 26, {
+      align: "right",
+    });
   }
 
   function addPage() {
@@ -204,7 +205,13 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
     doc.setFillColor(232, 236, 244);
     doc.roundedRect(MARGIN, y, maxW, 7, 3.5, 3.5, "F");
     const w = Math.max(6, (Math.min(score, max) / max) * maxW);
-    setFill(score / max >= 0.7 ? { r: 32, g: 168, b: 118 } : score / max >= 0.45 ? ACCENT : { r: 226, g: 116, b: 60 });
+    setFill(
+      score / max >= 0.7
+        ? { r: 32, g: 168, b: 118 }
+        : score / max >= 0.45
+          ? ACCENT
+          : { r: 226, g: 116, b: 60 },
+    );
     doc.roundedRect(MARGIN, y, w, 7, 3.5, 3.5, "F");
     y += 20;
   }
@@ -227,7 +234,9 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.5);
     for (const row of rows) {
-      const cellLines = row.map((cell, i) => doc.splitTextToSize(scrub(cell), cols[i] - 12) as string[]);
+      const cellLines = row.map(
+        (cell, i) => doc.splitTextToSize(scrub(cell), cols[i] - 12) as string[],
+      );
       const h = Math.max(...cellLines.map((l) => l.length)) * 11 + 8;
       ensure(h + 4);
       x = MARGIN + 6;
@@ -303,7 +312,9 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
       doc.setFont("helvetica", "bold");
       doc.setFontSize(8);
       setText(TEXT);
-      doc.text(`$${p.value.toLocaleString()}`, x + w / 2, top + (h - 20) - barH - 5, { align: "center" });
+      doc.text(`$${p.value.toLocaleString()}`, x + w / 2, top + (h - 20) - barH - 5, {
+        align: "center",
+      });
       doc.setFont("helvetica", "normal");
       setText(MUTED);
       doc.text(String(p.year), x + w / 2, top + h - 6, { align: "center" });
@@ -445,7 +456,9 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
   for (const b of model.breakdown) {
     scoreBar(`${b.label} (${b.weight}% weight)`, b.score, 100, `${b.score}/100`);
   }
-  muted("Weights are fixed across every DomainIQ report so that scores remain comparable between domains.");
+  muted(
+    "Weights are fixed across every DomainIQ report so that scores remain comparable between domains.",
+  );
 
   subheading("Domain strength radar");
   radarChart(model.radar);
@@ -464,17 +477,28 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
     { label: "Registration date", value: model.registration.registrationDate },
     { label: "Expiry date", value: model.registration.expiryDate },
     { label: "WHOIS privacy", value: model.registration.whoisPrivacy },
-    { label: "DNS status", value: `${model.registration.dnsStatus} - DNSSEC ${model.registration.dnssec}` },
+    {
+      label: "DNS status",
+      value: `${model.registration.dnsStatus} - DNSSEC ${model.registration.dnssec}`,
+    },
     { label: "Nameservers", value: model.registration.nameservers.join(", ") },
     { label: "Mail records", value: model.registration.mailRecords.join(", ") },
     { label: "Last archive activity", value: model.registration.lastArchiveActivity },
   ]);
 
   subheading("Brand — best-fit use cases");
-  table(["Use case", "Suitability"], model.useCases.map((u) => [u.name, `${u.rating}/5`]), [70, 30]);
+  table(
+    ["Use case", "Suitability"],
+    model.useCases.map((u) => [u.name, `${u.rating}/5`]),
+    [70, 30],
+  );
 
   subheading("Security — trademark & risk assessment");
-  table(["Risk", "Level", "Assessment"], model.riskMatrix.map((r) => [r.label, r.level, r.note]), [22, 12, 66]);
+  table(
+    ["Risk", "Level", "Assessment"],
+    model.riskMatrix.map((r) => [r.label, r.level, r.note]),
+    [22, 12, 66],
+  );
   subheading("Legal recommendations");
   bullets(model.legalRecommendations);
 
@@ -488,10 +512,16 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
   subheading("Valuation — value improvement plan");
   table(
     ["Action", "Status", "Estimated uplift"],
-    model.improvementPlan.items.map((i) => [i.action, i.done ? "Already in place" : "Recommended", i.done ? "-" : `+${i.impact}`]),
+    model.improvementPlan.items.map((i) => [
+      i.action,
+      i.done ? "Already in place" : "Recommended",
+      i.done ? "-" : `+${i.impact}`,
+    ]),
     [58, 22, 20],
   );
-  body(`Combined estimated value increase if the outstanding actions are completed: ${model.improvementPlan.estimatedUplift}.`);
+  body(
+    `Combined estimated value increase if the outstanding actions are completed: ${model.improvementPlan.estimatedUplift}.`,
+  );
 
   subheading("Supporting evidence");
   for (const e of model.evidence) {
@@ -549,7 +579,11 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
     { label: "Estimated value", value: model.decisionValue.estimated },
   ]);
   subheading("Key risks");
-  bullets(analysis.risks.length ? analysis.risks.slice(0, 3) : ["No dominant risk isolated - trademark clearance still required."]);
+  bullets(
+    analysis.risks.length
+      ? analysis.risks.slice(0, 3)
+      : ["No dominant risk isolated - trademark clearance still required."],
+  );
   subheading("Next action");
   body(
     `Acquire below ${model.decisionValue.walkAway}, targeting ${model.decisionValue.purchaseRange}. Conduct a trademark search before payment and transact through a licensed escrow provider.`,
@@ -559,9 +593,15 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
 
   // Advanced technical details
   sectionTitle(7, "Advanced technical details");
-  muted("For technical reviewers: raw signals, DNS, headers, archive history, metadata and methodology.");
+  muted(
+    "For technical reviewers: raw signals, DNS, headers, archive history, metadata and methodology.",
+  );
   subheading("Raw signals");
-  table(["Signal", "Value"], model.rawSignals.map((r) => [r.label, r.value]), [30, 70]);
+  table(
+    ["Signal", "Value"],
+    model.rawSignals.map((r) => [r.label, r.value]),
+    [30, 70],
+  );
   subheading("Report metadata");
   kvGrid(model.metadata.map((m) => ({ label: m.label, value: m.value })));
   subheading("Methodology & disclaimer");
@@ -569,7 +609,6 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
     subheading(m.heading);
     body(m.body);
   }
-
 
   /* ---------------- table of contents ---------------- */
 
