@@ -175,7 +175,8 @@ export function SupportingEvidence({ model }: { model: ReportModel }) {
     <section className="panel p-6">
       <h3 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
         <ListChecks className="h-4 w-4" />
-        <span className="font-mono">09</span> Supporting evidence
+        Supporting evidence
+
       </h3>
       <p className="mt-1 text-xs text-muted-foreground">
         Every claim in this report traces back to an observed signal collected at scan time.
