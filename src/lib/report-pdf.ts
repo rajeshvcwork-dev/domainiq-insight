@@ -374,41 +374,40 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
     pageH - 44,
   );
 
-  /* ---------------- body ---------------- */
+  /* ---------------- body — mirrors the on-screen 6-step report ---------------- */
 
   addPage();
 
-  // 01
-  sectionTitle(1, "Domain summary");
+  // STEP 1 — Is this domain available?
+  sectionTitle(1, "Is this domain available?");
   kvGrid([
     { label: "Domain name", value: model.domain },
-    { label: "Analysis date & time", value: model.generatedAt.toLocaleString() },
-    { label: "Overall score", value: `${analysis.overallScore} / 100` },
-    { label: "Recommendation", value: analysis.recommendation },
-    { label: "AI confidence score", value: `${model.confidence}%` },
-    { label: "Investment rating", value: `${model.investmentStars} of 5 stars - ${analysis.recommendation}` },
-    { label: "Estimated value", value: model.pricing.estimatedValue },
-    { label: "Domain status", value: model.domainStatus },
-  ]);
-  body(analysis.headline);
-
-  // 02
-  sectionTitle(2, "Domain ownership & registration");
-  kvGrid([
+    { label: "Domain extension", value: `.${model.tld || "n/a"}` },
+    { label: "Availability status", value: model.availability.label },
     { label: "Registrar", value: model.registration.registrar },
-    { label: "Registration date", value: model.registration.registrationDate },
     { label: "Expiry date", value: model.registration.expiryDate },
     { label: "Domain age", value: model.registration.domainAge },
-    { label: "WHOIS privacy", value: model.registration.whoisPrivacy },
-    { label: "DNS status", value: `${model.registration.dnsStatus} · DNSSEC ${model.registration.dnssec}` },
-    { label: "Nameservers", value: model.registration.nameservers.join(", ") },
-    { label: "Mail records", value: model.registration.mailRecords.join(", ") },
-    { label: "Days until expiry", value: model.registration.daysUntilExpiry },
-    { label: "Last archive activity", value: model.registration.lastArchiveActivity },
   ]);
+  body(model.availability.detail);
+  body(`Acquisition path: ${model.availability.acquisitionPath}`);
 
-  // 03
-  sectionTitle(3, "Executive summary");
+  // STEP 2 — Should I buy this domain?
+  sectionTitle(2, "Should I buy this domain?");
+  subheading(`AI recommendation: ${model.verdict.toUpperCase()}`);
+  body(model.finalVerdict.headline);
+  subheading("Why?");
+  bullets(model.verdictReasons);
+  kvGrid([
+    { label: "Decision confidence", value: `${model.confidence}% (${model.confidenceLabel})` },
+    { label: "Estimated market value", value: model.decisionValue.estimated },
+    { label: "Suggested purchase price", value: model.decisionValue.purchaseRange },
+    { label: "Suggested maximum offer", value: model.decisionValue.walkAway },
+  ]);
+  muted(model.decisionValue.confidenceBasis);
+
+  // STEP 3 — Executive summary
+  sectionTitle(3, "Why is this recommendation being made?");
+  subheading("Executive summary");
   body(analysis.executiveSummary);
   subheading("Strengths");
   bullets(analysis.strengths);
@@ -418,105 +417,67 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
   bullets(analysis.risks);
   subheading("Opportunities");
   bullets(analysis.opportunities);
-  subheading("AI executive conclusion");
-  body(`Brand strength — ${model.executiveConclusion.brandStrength}`);
-  body(`Investment potential — ${model.executiveConclusion.investmentPotential}`);
-  body(`Major risks — ${model.executiveConclusion.majorRisks.join("; ")}`);
-  body(`Major opportunities — ${model.executiveConclusion.majorOpportunities.join("; ")}`);
-  body(`AI recommendation — ${model.executiveConclusion.aiRecommendation}`);
+  subheading("AI conclusion");
+  body(model.executiveConclusion.aiRecommendation);
+  body(model.executiveConclusion.brandStrength);
+  body(model.executiveConclusion.investmentPotential);
 
-  // 04
-  sectionTitle(4, "Score breakdown & weighting");
+  // STEP 4 — Evidence
+  sectionTitle(4, "Show me the evidence");
+  subheading("Executive dashboard");
+  kvGrid(model.dashboard.map((d) => ({ label: d.label, value: d.value })));
+  kvGrid([
+    { label: "Overall score", value: `${Math.round(analysis.overallScore)} / 100` },
+    { label: "Investment rating", value: `${model.investmentStars} of 5 stars` },
+    { label: "Domain status", value: model.domainStatus },
+    { label: "Analysis date & time", value: model.generatedAt.toLocaleString() },
+  ]);
+
+  subheading("Due diligence — score breakdown & weighting");
   for (const b of model.breakdown) {
     scoreBar(`${b.label} (${b.weight}% weight)`, b.score, 100, `${b.score}/100`);
   }
-  muted(
-    "Weights are fixed across every DomainIQ report so that scores remain comparable between domains.",
-  );
+  muted("Weights are fixed across every DomainIQ report so that scores remain comparable between domains.");
 
-  // 05
-  sectionTitle(5, "Domain strength radar");
+  subheading("Domain strength radar");
   radarChart(model.radar);
-  muted("Seven-dimension profile normalised to a 0-100 scale.");
 
-  // 06
-  sectionTitle(6, "Agent analysis");
   for (const key of Object.keys(analysis.agents) as (keyof typeof analysis.agents)[]) {
     const agent = analysis.agents[key];
     ensure(70);
-    scoreBar(AGENT_LABELS[key] ?? key, agent.score);
+    subheading(`${AGENT_LABELS[key] ?? key} — ${agent.score}/100`);
     body(agent.summary);
     bullets(agent.findings);
   }
 
-  // 07
-  sectionTitle(7, "Market demand");
-  kvGrid(
-    [
-      { label: "Market demand", value: model.demand },
-      { label: "Most suitable industries", value: model.industries.join(", ") },
-    ],
-    1,
-  );
-
-  // 08
-  sectionTitle(8, "Buyer persona");
-  table(
-    ["Ideal buyer", "Fit", "Why this domain suits them"],
-    model.buyers.map((b) => [b.persona, `${b.fit}/5`, b.why]),
-    [22, 10, 68],
-  );
-
-  // 09
-  sectionTitle(9, "Domain use cases");
-  table(
-    ["Use case", "Suitability"],
-    model.useCases.map((u) => [u.name, `${u.rating}/5`]),
-    [70, 30],
-  );
-
-  // 10
-  sectionTitle(10, "Comparable domain sales");
-  table(
-    ["Domain", "Sold price", "Sale date", "Reason for similarity"],
-    model.comparables.map((c) => [c.domain, c.price, c.date, c.reason]),
-    [24, 16, 12, 48],
-  );
-  muted(model.comparablesNote);
-
-  // 11
-  sectionTitle(11, "Domain liquidity");
-  scoreBar("Liquidity score", model.liquidity.score, 10, `${model.liquidity.score} / 10`);
-  body(model.liquidity.explanation);
-  bullets(model.liquidity.drivers);
-
-  // 12
-  sectionTitle(12, "Investment pricing guidance");
+  subheading("Registration detail");
   kvGrid([
-    { label: "Estimated value", value: model.pricing.estimatedValue },
-    { label: "Suggested purchase price", value: model.pricing.suggestedPurchase },
-    { label: "Suggested listing price", value: model.pricing.suggestedListing },
-    { label: "Expected negotiation range", value: model.pricing.negotiationRange },
-    { label: "Maximum recommended offer", value: model.pricing.maximumOffer },
-    { label: "Probability of overpaying", value: model.pricing.overpayProbability },
+    { label: "Registrar", value: model.registration.registrar },
+    { label: "Registration date", value: model.registration.registrationDate },
+    { label: "Expiry date", value: model.registration.expiryDate },
+    { label: "WHOIS privacy", value: model.registration.whoisPrivacy },
+    { label: "DNS status", value: `${model.registration.dnsStatus} - DNSSEC ${model.registration.dnssec}` },
+    { label: "Nameservers", value: model.registration.nameservers.join(", ") },
+    { label: "Mail records", value: model.registration.mailRecords.join(", ") },
+    { label: "Last archive activity", value: model.registration.lastArchiveActivity },
   ]);
-  body(analysis.estimatedValueUsd.reasoning);
 
-  // 13
-  sectionTitle(13, "AI negotiation strategy");
-  kvGrid([
-    { label: "Current asking price", value: model.negotiation.askingPrice },
-    { label: "AI fair value", value: model.negotiation.fairValue },
-    { label: "Suggested first offer", value: model.negotiation.firstOffer },
-    { label: "Maximum offer", value: model.negotiation.maximumOffer },
-    { label: "Negotiation difficulty", value: model.negotiation.difficulty },
-    { label: "Expected success rate", value: model.negotiation.successRate },
-  ]);
-  subheading("Negotiation tips");
-  bullets(model.negotiation.tips);
+  subheading("Brand — best-fit use cases");
+  table(["Use case", "Suitability"], model.useCases.map((u) => [u.name, `${u.rating}/5`]), [70, 30]);
 
-  // 14
-  sectionTitle(14, "Domain value improvement plan");
+  subheading("Security — trademark & risk assessment");
+  table(["Risk", "Level", "Assessment"], model.riskMatrix.map((r) => [r.label, r.level, r.note]), [22, 12, 66]);
+  subheading("Legal recommendations");
+  bullets(model.legalRecommendations);
+
+  subheading("History — domain lifecycle");
+  table(
+    ["Year", "Type", "Event"],
+    model.lifecycle.map((l) => [String(l.year), l.kind, l.event]),
+    [10, 14, 76],
+  );
+
+  subheading("Valuation — value improvement plan");
   table(
     ["Action", "Status", "Estimated uplift"],
     model.improvementPlan.items.map((i) => [i.action, i.done ? "Already in place" : "Recommended", i.done ? "-" : `+${i.impact}`]),
@@ -524,51 +485,83 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
   );
   body(`Combined estimated value increase if the outstanding actions are completed: ${model.improvementPlan.estimatedUplift}.`);
 
-  // 15
-  sectionTitle(15, "Trademark & risk assessment");
-  table(
-    ["Risk", "Level", "Assessment"],
-    model.riskMatrix.map((r) => [r.label, r.level, r.note]),
-    [22, 12, 66],
-  );
-  subheading("Legal recommendations");
-  bullets(model.legalRecommendations);
+  subheading("Supporting evidence");
+  for (const e of model.evidence) {
+    ensure(50);
+    body(e.claim, 9.5);
+    bullets(e.support.filter(Boolean));
+  }
 
-  // 16
-  sectionTitle(16, "Historical value trend");
+  // STEP 5 — Market intelligence & acquisition strategy
+  sectionTitle(5, "Market intelligence & acquisition strategy");
+  kvGrid([
+    { label: "Estimated value", value: model.pricing.estimatedValue },
+    { label: "Recommended initial offer", value: model.negotiation.firstOffer },
+    { label: "Maximum offer", value: model.negotiation.maximumOffer },
+    { label: "Buyer demand", value: model.demand },
+    { label: "Resale liquidity", value: `${model.liquidity.score} / 10` },
+    { label: "Negotiation difficulty", value: model.negotiation.difficulty },
+    { label: "Expected negotiation range", value: model.pricing.negotiationRange },
+    { label: "Suggested listing price", value: model.pricing.suggestedListing },
+    { label: "AI fair value", value: model.negotiation.fairValue },
+    { label: "Probability of overpaying", value: model.pricing.overpayProbability },
+  ]);
+  body(model.liquidity.explanation);
+  bullets(model.liquidity.drivers);
+
+  subheading("Comparable sales");
+  table(
+    ["Domain", "Sold price", "Sale date", "Reason for similarity"],
+    model.comparables.map((c) => [c.domain, c.price, c.date, c.reason]),
+    [24, 16, 12, 48],
+  );
+  muted(model.comparablesNote);
+
+  subheading("Buyer demand & personas");
+  table(
+    ["Ideal buyer", "Fit", "Why this domain suits them"],
+    model.buyers.map((b) => [b.persona, `${b.fit}/5`, b.why]),
+    [22, 10, 68],
+  );
+  body(`Most suitable industries: ${model.industries.join(", ")}`);
+
+  subheading("AI negotiation strategy");
+  bullets(model.negotiation.tips);
+
+  subheading("Historical value trend");
   trendChart(model.trend);
-  muted("AI-generated historical valuation estimate - modelled from category price drift, not recorded sale prices.");
+  muted("Modelled from category price drift, not recorded sale prices.");
 
-  // 17
-  sectionTitle(17, "Domain lifecycle");
-  table(
-    ["Year", "Type", "Event"],
-    model.lifecycle.map((l) => [String(l.year), l.kind, l.event]),
-    [10, 14, 76],
+  // STEP 6 — Final decision
+  sectionTitle(6, "Final decision");
+  kvGrid([
+    { label: "Recommendation", value: model.verdict.toUpperCase() },
+    { label: "Confidence", value: `${model.confidence}% (${model.confidenceLabel})` },
+    { label: "Investment rating", value: `${model.investmentStars} of 5 stars` },
+    { label: "Estimated value", value: model.decisionValue.estimated },
+  ]);
+  subheading("Key risks");
+  bullets(analysis.risks.length ? analysis.risks.slice(0, 3) : ["No dominant risk isolated - trademark clearance still required."]);
+  subheading("Next action");
+  body(
+    `Acquire below ${model.decisionValue.walkAway}, targeting ${model.decisionValue.purchaseRange}. Conduct a trademark search before payment and transact through a licensed escrow provider.`,
   );
-
-  // 18
-  sectionTitle(18, "Raw signals");
-  table(
-    ["Signal", "Value"],
-    model.rawSignals.map((r) => [r.label, r.value]),
-    [30, 70],
-  );
-
-  // 19
-  sectionTitle(19, "Recommended next steps");
   checklist(model.nextSteps);
+  body(model.finalVerdict.body);
 
-  // 20
-  sectionTitle(20, "Report metadata");
+  // Advanced technical details
+  sectionTitle(7, "Advanced technical details");
+  muted("For technical reviewers: raw signals, DNS, headers, archive history, metadata and methodology.");
+  subheading("Raw signals");
+  table(["Signal", "Value"], model.rawSignals.map((r) => [r.label, r.value]), [30, 70]);
+  subheading("Report metadata");
   kvGrid(model.metadata.map((m) => ({ label: m.label, value: m.value })));
-
-  // 21
-  sectionTitle(21, "DomainIQ methodology & disclaimer");
+  subheading("Methodology & disclaimer");
   for (const m of model.methodology) {
     subheading(m.heading);
     body(m.body);
   }
+
 
   /* ---------------- table of contents ---------------- */
 
