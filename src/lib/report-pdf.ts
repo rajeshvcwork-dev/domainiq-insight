@@ -587,7 +587,7 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
       doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
       setText(TEXT);
-      const label = `${String(entry.n).padStart(2, "0")}   ${entry.title}`;
+      const label = entry.n <= 6 ? `Step ${entry.n}   ${entry.title}` : entry.title;
       doc.text(label, MARGIN, y);
       setText(MUTED);
       doc.text(String(target), pageW - MARGIN, y, { align: "right" });
