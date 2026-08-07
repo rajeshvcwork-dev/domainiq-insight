@@ -331,13 +331,14 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
   doc.text(model.domain, MARGIN, 268);
 
   const coverStats: [string, string][] = [
-    ["Overall score", `${analysis.overallScore} / 100`],
-    ["Recommendation", analysis.recommendation],
-    ["Investment rating", `${model.investmentStars} of 5 · ${analysis.recommendation}`],
-    ["AI confidence", `${model.confidence}%`],
-    ["Estimated value", model.pricing.estimatedValue],
-    ["Domain status", model.domainStatus],
+    ["Investment verdict", model.verdict],
+    ["Decision confidence", `${model.confidence}% (${model.confidenceLabel})`],
+    ["Overall score", `${Math.round(analysis.overallScore)} / 100`],
+    ["Investment rating", model.investmentRating],
+    ["Estimated value", model.decisionValue.estimated],
+    ["Availability", model.availability.label],
   ];
+
   let cy0 = 320;
   coverStats.forEach(([label, value], i) => {
     const col = i % 2;
