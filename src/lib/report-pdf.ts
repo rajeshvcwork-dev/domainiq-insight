@@ -97,7 +97,7 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(size);
     doc.setTextColor(64, 68, 84);
-    for (const line of doc.splitTextToSize(text, maxW - indent) as string[]) {
+    for (const line of doc.splitTextToSize(scrub(text), maxW - indent) as string[]) {
       ensure(size + 5);
       doc.text(line, MARGIN + indent, y);
       y += size + 4;
@@ -109,7 +109,7 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
     doc.setFont("helvetica", "italic");
     doc.setFontSize(size);
     setText(MUTED);
-    for (const line of doc.splitTextToSize(text, maxW) as string[]) {
+    for (const line of doc.splitTextToSize(scrub(text), maxW) as string[]) {
       ensure(size + 5);
       doc.text(line, MARGIN, y);
       y += size + 3;
@@ -123,7 +123,7 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
     doc.setFontSize(9.5);
     doc.setTextColor(64, 68, 84);
     for (const item of items) {
-      const lines = doc.splitTextToSize(item, maxW - 16) as string[];
+      const lines = doc.splitTextToSize(scrub(item), maxW - 16) as string[];
       lines.forEach((line, i) => {
         ensure(14);
         if (i === 0) {
@@ -147,7 +147,7 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
       doc.rect(MARGIN + 1, y - 7.5, 9, 9);
       doc.setFont("helvetica", "normal");
       doc.setTextColor(64, 68, 84);
-      doc.text(item, MARGIN + 17, y);
+      doc.text(scrub(item), MARGIN + 17, y);
       y += 16;
     }
     y += 4;
@@ -160,7 +160,7 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
     let rowTop = y;
     let rowH = 0;
     for (const row of rows) {
-      const valueLines = doc.splitTextToSize(row.value || "—", colW - 20) as string[];
+      const valueLines = doc.splitTextToSize(scrub(row.value) || "—", colW - 20) as string[];
       const h = 16 + valueLines.length * 11;
       if (col === 0) {
         ensure(h + 4);
@@ -227,7 +227,7 @@ export function downloadReportPdf(result: AnalysisResult, searchCount?: number) 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.5);
     for (const row of rows) {
-      const cellLines = row.map((cell, i) => doc.splitTextToSize(cell, cols[i] - 12) as string[]);
+      const cellLines = row.map((cell, i) => doc.splitTextToSize(scrub(cell), cols[i] - 12) as string[]);
       const h = Math.max(...cellLines.map((l) => l.length)) * 11 + 8;
       ensure(h + 4);
       x = MARGIN + 6;
