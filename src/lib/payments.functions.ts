@@ -3,6 +3,36 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
+/**
+ * Public: get the values needed to display current pricing.
+ * Only exposes commercial settings that are safe to display publicly.
+ */
+export const getPublicPricing = createServerFn({ method: "GET" })
+  .handler(async () => {
+    const { supabaseAdmin } = await import(
+      "@/integrations/supabase/client.server"
+    );
+
+    const { data, error } = await supabaseAdmin
+      .from("app_settings")
+      .select("registration_fee_paise, signup_credits")
+      .eq("id", 1)
+      .maybeSingle();
+
+    if (error) {
+      throw new Error(`Failed to load pricing: ${error.message}`);
+    }
+
+    if (!data) {
+      throw new Error("Pricing settings are unavailable.");
+    }
+
+    return {
+      registration_fee_paise: data.registration_fee_paise,
+      signup_credits: data.signup_credits,
+    };
+  });
+
 /** Fetch current profile + settings for signed-in user. */
 export const getMyAccount = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
