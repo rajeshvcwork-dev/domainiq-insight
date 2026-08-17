@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/site-chrome";
+import { PricingNote } from "@/components/pricing-note";
 import { CheckCircle2, Search, Shield, History, LineChart } from "lucide-react";
 
 const TITLE = "Expired Domain Checker — Instantly Check Any Expired Domain | DomainIQ AI";
@@ -38,7 +39,7 @@ export const Route = createFileRoute("/expired-domain-checker")({
 
 const FAQS = [
   { q: "What is an expired domain checker?", a: "An expired domain checker is a tool that pulls the registration status, history, backlink profile, and past content of a previously-owned domain so you can decide whether it is worth acquiring." },
-  { q: "Is DomainIQ AI's expired domain checker free?", a: "Yes — every visitor gets one free preview report. Registering unlocks 500 full AI reports for a one-time fee of ₹199." },
+  { q: "Is DomainIQ AI's expired domain checker free?", a: "Yes — every visitor gets one free preview report. Registering unlocks the full AI reports included with your credit pack." },
   { q: "How do I check the history of an expired domain?", a: "Enter the domain on DomainIQ AI. We combine WHOIS, DNS, Wayback Machine, security headers, and AI analysis to reconstruct the full lifecycle of the domain." },
   { q: "How do I know if an expired domain is safe to buy?", a: "DomainIQ AI's security agent flags spam, malware, adult-industry, or trademark history, and the valuation agent produces a buy/hold/avoid recommendation with reasoning." },
 ];
@@ -61,7 +62,7 @@ function ExpiredDomainCheckerPage() {
         <Link to="/" className="mt-8 inline-flex items-center gap-2 rounded-lg bg-gradient-brand px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg hover:opacity-95">
           Check a domain now →
         </Link>
-        <p className="mt-2 text-xs text-muted-foreground">1 free preview · then ₹199 for 500 reports</p>
+        <PricingNote noun="reports" />
       </section>
 
       <section className="mx-auto max-w-5xl px-6 py-12 grid gap-4 md:grid-cols-4">

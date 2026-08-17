@@ -102,6 +102,10 @@ export const analyzeDomain = createServerFn({ method: "POST" })
     const profile = profileRes.data;
 
     if (!isAdmin) {
+      if (profile && (profile.status === "suspended" || profile.status === "inactive")) {
+        throw new Error("ACCOUNT_SUSPENDED");
+      }
+
       if (!profile || profile.status !== "active") {
         throw new Error("PAYMENT_REQUIRED");
       }

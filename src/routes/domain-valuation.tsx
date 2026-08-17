@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/site-chrome";
+import { PricingNote } from "@/components/pricing-note";
 import { LineChart, Sparkles, Coins, Target } from "lucide-react";
 
 const TITLE = "Domain Valuation — What Is My Domain Worth? | DomainIQ AI";
@@ -8,7 +9,7 @@ const URL = "https://domainiq-insight.lovable.app/domain-valuation";
 
 const FAQS = [
   { q: "How is a domain's value calculated?", a: "DomainIQ AI weights length, TLD, keyword commercial intent, brandability, extension quality, historical reputation, backlink authority, and comparable aftermarket sales into a single price band." },
-  { q: "Is a domain appraisal free?", a: "Every visitor gets one free preview appraisal. Registering (₹199 one-time) unlocks 500 full AI valuations." },
+  { q: "Is a domain appraisal free?", a: "Every visitor gets one free preview appraisal. Registering unlocks the full AI valuations included with your credit pack." },
   { q: "Are AI domain valuations accurate?", a: "They are directional. Aftermarket domain prices are noisy and heavily depend on buyer motivation, so use the AI band as a negotiation anchor rather than a fixed price." },
   { q: "What makes a domain more valuable?", a: "Short length, dot-com extension, memorable brandable words, high search-volume keywords with commercial intent, and a clean reputation history." },
 ];
@@ -61,7 +62,7 @@ function DomainValuationPage() {
         <Link to="/" className="mt-8 inline-flex items-center gap-2 rounded-lg bg-gradient-brand px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg hover:opacity-95">
           Value my domain →
         </Link>
-        <p className="mt-2 text-xs text-muted-foreground">1 free preview · ₹199 for 500 appraisals</p>
+        <PricingNote noun="appraisals" />
       </section>
 
       <section className="mx-auto max-w-5xl px-6 py-12 grid gap-4 md:grid-cols-3">

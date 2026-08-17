@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_authenticated/checkout")({
   head: () => ({
     meta: [
       { title: "Activate your account — DomainIQ AI" },
-      { name: "description", content: "One-time ₹199 activation unlocks 500 domain intelligence credits." },
+      { name: "description", content: "A one-time activation payment unlocks your domain intelligence credits." },
     ],
   }),
   component: CheckoutPage,
@@ -103,7 +103,7 @@ function CheckoutPage() {
   }
 
   const settings = account.data?.settings;
-  const rupees = settings ? (settings.registration_fee_paise / 100).toFixed(2) : "199.00";
+  const rupees = settings ? (settings.registration_fee_paise / 100).toFixed(2) : "…";
 
   return (
     <div className="min-h-screen bg-background">

@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/site-chrome";
+import { PricingNote } from "@/components/pricing-note";
 import { ShieldCheck, AlertTriangle, LineChart, CheckCircle2 } from "lucide-react";
 
 const TITLE = "Is This Expired Domain Worth Buying? — AI Verdict in 60 Seconds | DomainIQ AI";
@@ -60,7 +61,7 @@ function WorthBuyingPage() {
         <Link to="/" className="mt-8 inline-flex items-center gap-2 rounded-lg bg-gradient-brand px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg hover:opacity-95">
           Run a verdict now →
         </Link>
-        <p className="mt-2 text-xs text-muted-foreground">1 free preview · ₹199 for 500 verdicts</p>
+        <PricingNote noun="verdicts" />
       </section>
 
       <section className="mx-auto max-w-5xl px-6 py-12 grid gap-4 md:grid-cols-3">

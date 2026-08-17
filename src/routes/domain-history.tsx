@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/site-chrome";
+import { PricingNote } from "@/components/pricing-note";
 import { History, Globe2, FileClock } from "lucide-react";
 
 const TITLE = "Domain History Lookup — See Any Domain's Full Past | DomainIQ AI";
@@ -61,7 +62,7 @@ function DomainHistoryPage() {
         <Link to="/" className="mt-8 inline-flex items-center gap-2 rounded-lg bg-gradient-brand px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg hover:opacity-95">
           Look up a domain →
         </Link>
-        <p className="mt-2 text-xs text-muted-foreground">1 free preview · ₹199 for 500 lookups</p>
+        <PricingNote noun="lookups" />
       </section>
 
       <section className="mx-auto max-w-5xl px-6 py-12 grid gap-4 md:grid-cols-3">

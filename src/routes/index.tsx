@@ -23,6 +23,7 @@ import { ReportView } from "@/components/report-view";
 import { supabase } from "@/integrations/supabase/client";
 import { AnalyzingLoader } from "@/components/analyzing-loader";
 import { SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { usePublicPricing } from "@/lib/pricing";
 
 
 export const Route = createFileRoute("/")({
@@ -114,6 +115,9 @@ function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const { priceText, creditsText } = usePublicPricing();
+  const previewOffer = `1 free preview · then ${priceText} for ${creditsText} reports`;
+
   const mutation = useMutation<AnalysisResult, Error, string>({
     mutationFn: async (d) => {
       // Authoritative check: ask Supabase directly, not our cached state.
@@ -136,8 +140,10 @@ function Home() {
   const errorMessage = (() => {
     const msg = mutation.error?.message ?? "";
     if (!msg) return null;
+    if (msg.includes("ACCOUNT_SUSPENDED"))
+      return "Your account has been suspended following the approval of your refund request. Your remaining credits have been cleared. Please contact support if you believe this was done in error.";
     if (msg.includes("PAYMENT_REQUIRED"))
-      return "Your account isn't activated yet. Complete the one-time ₹199 activation to unlock 500 credits.";
+      return "Your account isn't activated yet. Complete the one-time activation payment to unlock your credits.";
     if (msg.includes("INSUFFICIENT_CREDITS"))
       return "You're out of credits. Top up to continue running analyses.";
     if (msg.includes("Free preview")) return "Your free preview has been used. Create an account to continue.";
@@ -148,6 +154,7 @@ function Home() {
 
   const showCheckoutLink =
     !!mutation.error &&
+    !mutation.error.message.includes("ACCOUNT_SUSPENDED") &&
     (mutation.error.message.includes("PAYMENT_REQUIRED") ||
       mutation.error.message.includes("INSUFFICIENT_CREDITS"));
 
@@ -173,7 +180,7 @@ function Home() {
                 : session.status === "active"
                   ? `${session.credits} credits · 1 credit per report`
                   : "Complete activation to unlock full reports"
-              : "1 free preview · then ₹199 for 500 reports"}
+              : previewOffer}
           </div>
           <h1 className="font-display text-4xl font-semibold tracking-tight md:text-6xl">
             AI-powered <span className="text-gradient-brand">domain due diligence</span>
