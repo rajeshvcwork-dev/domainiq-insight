@@ -162,7 +162,7 @@ export function SiteFooter() {
             </span>
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
-            AI-powered domain due diligence. 500 credits for ₹199.
+            AI-powered domain due diligence.
           </p>
         </div>
         <div>

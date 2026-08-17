@@ -19,8 +19,8 @@ function AdminSettings() {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["admin", "settings"], queryFn: () => get() });
 
-  const [fee, setFee] = useState(199);
-  const [credits, setCredits] = useState(500);
+  const [fee, setFee] = useState(0);
+  const [credits, setCredits] = useState(0);
   const [perSearch, setPerSearch] = useState(1);
   const [msg, setMsg] = useState<string | null>(null);
 

@@ -167,7 +167,7 @@ function AuthPage() {
 
           <p className="mt-1 text-sm text-muted-foreground">
             {mode === "signup"
-              ? "Pay ₹199 once, get 500 credits and unlimited depth."
+              ? "One payment, a full pack of credits, and unlimited report depth."
               : "Sign in to continue your analysis."}
           </p>
 

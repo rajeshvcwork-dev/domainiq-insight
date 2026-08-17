@@ -23,8 +23,9 @@ function CancellationPage() {
 
         <h2>1. One-Time Purchase</h2>
         <p>
-          DomainIQ AI currently operates on a <strong>one-time purchase</strong> model — ₹199 for
-          500 credits. There is no auto-renewing subscription, so no recurring charge to cancel.
+          DomainIQ AI currently operates on a <strong>one-time purchase</strong> model — a single
+          registration payment for a fixed pack of credits, at the price shown on our pricing page.
+          There is no auto-renewing subscription, so no recurring charge to cancel.
         </p>
 
         <h2>2. Closing Your Account</h2>

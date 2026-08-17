@@ -38,7 +38,7 @@ function TermsPage() {
 
         <h2>2. Accounts &amp; Registration Fee</h2>
         <ul>
-          <li>A one-time registration fee of ₹199 (INR) grants your account 500 analysis credits.</li>
+          <li>A one-time registration fee, as displayed on our pricing page at the time of purchase, grants your account the corresponding number of analysis credits.</li>
           <li>Each domain analysis consumes 1 credit. Anonymous visitors receive 1 free preview.</li>
           <li>You are responsible for keeping your login credentials confidential.</li>
           <li>You must be at least 18 years old to create an account.</li>

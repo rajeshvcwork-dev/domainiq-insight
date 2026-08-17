@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/site-chrome";
+import { PricingNote } from "@/components/pricing-note";
 import { Link2, ShieldCheck, TrendingUp } from "lucide-react";
 
 const TITLE = "Backlink Checker — Analyze Any Domain's Backlink Profile | DomainIQ AI";
@@ -7,7 +8,7 @@ const DESC = "Free backlink checker. See referring domains, authority signals, a
 const URL = "https://domainiq-insight.lovable.app/backlink-checker";
 
 const FAQS = [
-  { q: "How do I check backlinks for free?", a: "Enter any domain on DomainIQ AI. Your first preview is free; ₹199 unlocks 500 full backlink-inclusive reports." },
+  { q: "How do I check backlinks for free?", a: "Enter any domain on DomainIQ AI. Your first preview is free; registering unlocks the full backlink-inclusive reports included with your credit pack." },
   { q: "What is a good backlink profile?", a: "One with a healthy mix of authoritative referring domains, natural anchor-text distribution, and few toxic or link-farm sources." },
   { q: "Do backlinks still matter for SEO in 2026?", a: "Yes. Search engines still weight authority signals derived from referring domains — but quality has overtaken raw quantity." },
   { q: "How do I spot toxic backlinks?", a: "DomainIQ AI flags link farms, PBN patterns, adult / gambling neighborhoods, and unnaturally spiky anchor-text profiles in the security agent." },
@@ -60,7 +61,7 @@ function BacklinkCheckerPage() {
         <Link to="/" className="mt-8 inline-flex items-center gap-2 rounded-lg bg-gradient-brand px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg hover:opacity-95">
           Check backlinks →
         </Link>
-        <p className="mt-2 text-xs text-muted-foreground">1 free preview · ₹199 for 500 reports</p>
+        <PricingNote noun="reports" />
       </section>
 
       <section className="mx-auto max-w-5xl px-6 py-12 grid gap-4 md:grid-cols-3">
