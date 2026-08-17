@@ -15,7 +15,7 @@ export const getPublicPricing = createServerFn({ method: "GET" })
 
     const { data, error } = await supabaseAdmin
       .from("app_settings")
-      .select("registration_fee_paise, signup_credits")
+      .select("registration_fee_paise, signup_credits, credits_per_search")
       .eq("id", 1)
       .maybeSingle();
 
@@ -30,6 +30,7 @@ export const getPublicPricing = createServerFn({ method: "GET" })
     return {
       registration_fee_paise: data.registration_fee_paise,
       signup_credits: data.signup_credits,
+      credits_per_search: data.credits_per_search,
     };
   });
 
