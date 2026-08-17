@@ -98,6 +98,35 @@ export const submitRefundRequest = createServerFn({ method: "POST" })
       body: data.reason,
     });
 
+    const { data: profile } = await context.supabase
+      .from("profiles")
+      .select("credits, status, email")
+      .eq("user_id", context.userId)
+      .maybeSingle();
+
+    let orderReference: string | null = null;
+    if (eligibility.order_id) {
+      const { data: order } = await context.supabase
+        .from("payment_orders")
+        .select("razorpay_order_id")
+        .eq("id", eligibility.order_id)
+        .maybeSingle();
+      orderReference = order?.razorpay_order_id ?? null;
+    }
+
+    const { notifyAdminRefundRequest } = await import("./refund-notify.server");
+    await notifyAdminRefundRequest({
+      request_id: inserted.id,
+      user_id: context.userId,
+      user_email: profile?.email ?? (context.claims as { email?: string } | undefined)?.email ?? null,
+      requested_at: new Date().toISOString(),
+      credits: profile?.credits ?? null,
+      account_status: profile?.status ?? null,
+      eligibility: eligibility.notes,
+      meets_standard_policy: eligibility.meets_standard_policy,
+      order_reference: orderReference,
+    });
+
     return { id: inserted.id, eligibility };
   });
 
@@ -145,7 +174,33 @@ export const adminListRefundRequests = createServerFn({ method: "GET" })
       .order("created_at", { ascending: false })
       .limit(500);
     if (error) throw new Error(error.message);
-    return data ?? [];
+
+    const requests = data ?? [];
+    if (requests.length === 0) return [];
+
+    const userIds = Array.from(new Set(requests.map((r) => r.user_id)));
+    const orderIds = Array.from(
+      new Set(requests.map((r) => r.order_id).filter((id): id is string => Boolean(id))),
+    );
+
+    const [profilesRes, ordersRes] = await Promise.all([
+      context.supabase.from("profiles").select("user_id, email, credits, status").in("user_id", userIds),
+      orderIds.length
+        ? context.supabase
+            .from("payment_orders")
+            .select("id, razorpay_order_id, amount_paise, status")
+            .in("id", orderIds)
+        : Promise.resolve({ data: [] as any[] }),
+    ]);
+
+    const profiles = new Map((profilesRes.data ?? []).map((p) => [p.user_id, p]));
+    const orders = new Map(((ordersRes as { data: any[] }).data ?? []).map((o) => [o.id, o]));
+
+    return requests.map((r) => ({
+      ...r,
+      profile: profiles.get(r.user_id) ?? null,
+      order: r.order_id ? orders.get(r.order_id) ?? null : null,
+    }));
   });
 
 /**
@@ -178,6 +233,9 @@ export const adminDecideRefund = createServerFn({ method: "POST" })
       .maybeSingle();
     if (readError) throw new Error(readError.message);
     if (!request) throw new Error("Refund request not found");
+    if (request.status === "approved" || request.status === "declined") {
+      throw new Error(`This request was already ${request.status}. Duplicate processing is not allowed.`);
+    }
 
     const status =
       data.decision === "approve" ? "approved" : data.decision === "decline" ? "declined" : "info_requested";
