@@ -192,7 +192,7 @@ function AdminRefunds() {
                       </td>
                     </tr>
                   ) : null}
-                </>
+                </Fragment>
               ))
             ) : (
               <tr>
