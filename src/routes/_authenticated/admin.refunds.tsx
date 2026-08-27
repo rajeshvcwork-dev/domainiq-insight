@@ -83,8 +83,8 @@ function AdminRefunds() {
           <tbody>
             {rows.length ? (
               rows.map((r: any) => (
-                <>
-                  <tr key={r.id} className="border-t border-border/50">
+                <Fragment key={r.id}>
+                  <tr className="border-t border-border/50">
                     <td className="px-4 py-3">{r.profile?.email ?? r.customer_email ?? r.user_id}</td>
                     <td className="px-4 py-3">{new Date(r.created_at).toLocaleString()}</td>
                     <td className="px-4 py-3 capitalize">{r.profile?.status?.replace("_", " ") ?? "—"}</td>
