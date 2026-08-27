@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, Link, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { Gauge, Users, CreditCard, Settings as SettingsIcon, ArrowLeft } from "lucide-react";
+import { Gauge, Users, CreditCard, Settings as SettingsIcon, ArrowLeft, ReceiptText } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   ssr: false,
