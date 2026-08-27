@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet, Link, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
-import { Gauge, Users, CreditCard, Settings as SettingsIcon, ArrowLeft } from "lucide-react";
+import { Gauge, Users, CreditCard, Settings as SettingsIcon, ArrowLeft, ReceiptText } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   ssr: false,
@@ -53,6 +53,13 @@ function AdminLayout() {
               className="flex items-center gap-2 rounded-md px-3 py-2 transition hover:bg-card/60"
             >
               <CreditCard className="h-4 w-4" /> Payments
+            </Link>
+            <Link
+              to="/admin/refunds"
+              activeProps={{ className: "bg-primary/10 text-primary" }}
+              className="flex items-center gap-2 rounded-md px-3 py-2 transition hover:bg-card/60"
+            >
+              <ReceiptText className="h-4 w-4" /> Refunds
             </Link>
             <Link
               to="/admin/settings"

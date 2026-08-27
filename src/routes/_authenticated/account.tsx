@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Gauge, Coins, LogOut, ShieldCheck, ArrowLeft } from "lucide-react";
 
 import { getMyAccount } from "@/lib/payments.functions";
+import { RefundRequestPanel } from "@/components/refund-request-panel";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/account")({
@@ -139,6 +140,10 @@ function AccountPage() {
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section className="mt-10">
+          <RefundRequestPanel />
         </section>
       </main>
     </div>
