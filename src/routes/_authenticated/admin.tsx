@@ -55,6 +55,13 @@ function AdminLayout() {
               <CreditCard className="h-4 w-4" /> Payments
             </Link>
             <Link
+              to="/admin/refunds"
+              activeProps={{ className: "bg-primary/10 text-primary" }}
+              className="flex items-center gap-2 rounded-md px-3 py-2 transition hover:bg-card/60"
+            >
+              <ReceiptText className="h-4 w-4" /> Refunds
+            </Link>
+            <Link
               to="/admin/settings"
               activeProps={{ className: "bg-primary/10 text-primary" }}
               className="flex items-center gap-2 rounded-md px-3 py-2 transition hover:bg-card/60"
