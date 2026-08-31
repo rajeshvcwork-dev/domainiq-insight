@@ -169,19 +169,9 @@ export const verifyPayment = createServerFn({ method: "POST" })
     if (order.user_id !== context.userId) throw new Error("Order does not belong to user");
     if (order.status === "paid") return { alreadyPaid: true };
 
-    let credits = order.credits_awarded;
-    if (credits == null) {
-      const { data: settings } = await supabaseAdmin
-        .from("app_settings")
-        .select("signup_credits")
-        .eq("id", 1)
-        .maybeSingle();
-      credits = settings?.signup_credits ?? null;
-    }
-    if (credits == null) {
-      throw new Error("Credit settings are unavailable");
-    }
-    const awardedCredits = credits;
+    // The order stores the settings snapshot that was shown at checkout.
+    // This column is non-null, so payment verification never needs a UI fallback.
+    const awardedCredits = order.credits_awarded;
 
     await supabaseAdmin
       .from("payment_orders")
