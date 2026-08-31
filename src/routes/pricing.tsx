@@ -1,8 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { PageShell } from "@/components/site-chrome";
 import { CheckCircle2, Sparkles } from "lucide-react";
-import { useEffect, useState } from "react";
-import { getPublicPricing } from "@/lib/payments.functions";
+import { usePublicPricing } from "@/lib/pricing";
 
 export const Route = createFileRoute("/pricing")({
   head: () => ({
@@ -41,41 +40,8 @@ const INCLUDED = [
 ];
 
 function PricingPage() {
-  const [price, setPrice] = useState<number | null>(null);
-  const [credits, setCredits] = useState<number | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    async function loadPricing() {
-      try {
-        const data = await getPublicPricing();
-
-        setPrice(data.registration_fee_paise / 100);
-        setCredits(data.signup_credits);
-      } catch (error) {
-        console.error("[Pricing] Failed to load pricing:", error);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    loadPricing();
-  }, []);
-
-  const priceText = loading
-    ? "..."
-    : price !== null
-      ? `₹${price.toLocaleString("en-IN", {
-          minimumFractionDigits: price % 1 === 0 ? 0 : 2,
-          maximumFractionDigits: 2,
-        })}`
-      : "—";
-
-  const creditsText = loading
-    ? "..."
-    : credits !== null
-      ? credits.toLocaleString("en-IN")
-      : "—";
+  const { priceText, creditsText, perSearchText } = usePublicPricing();
+  const creditLabel = perSearchText === "1" ? "credit" : "credits";
 
   return (
     <PageShell>
@@ -92,7 +58,7 @@ function PricingPage() {
 
         <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">
           One flat fee. No subscription, no auto-renewal, no hidden charges.
-          Each domain you analyze consumes exactly 1 credit.
+           Each domain you analyze consumes {perSearchText} {creditLabel}.
         </p>
 
         <div className="panel mx-auto mt-10 max-w-xl p-8 text-left">
@@ -145,8 +111,8 @@ function PricingPage() {
           />
 
           <FAQ
-            q="What does 1 credit cover?"
-            a="One full domain analysis — the entire 7-agent AI report plus follow-up chat about that domain."
+             q={`What does ${perSearchText} ${creditLabel} cover?`}
+             a={`One full domain analysis — the entire 7-agent AI report plus follow-up chat about that domain. The current cost is ${perSearchText} ${creditLabel} per search.`}
           />
 
           <FAQ

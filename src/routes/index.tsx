@@ -115,8 +115,9 @@ function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const { priceText, creditsText } = usePublicPricing();
+  const { priceText, creditsText, perSearchText } = usePublicPricing();
   const previewOffer = `1 free preview · then ${priceText} for ${creditsText} reports`;
+  const creditLabel = perSearchText === "1" ? "credit" : "credits";
 
   const mutation = useMutation<AnalysisResult, Error, string>({
     mutationFn: async (d) => {
@@ -178,7 +179,7 @@ function Home() {
               ? session.isAdmin
                 ? "Admin · unlimited analyses"
                 : session.status === "active"
-                  ? `${session.credits} credits · 1 credit per report`
+                 ? `${session.credits} credits · ${perSearchText} ${creditLabel} per report`
                   : "Complete activation to unlock full reports"
               : previewOffer}
           </div>
