@@ -46,7 +46,7 @@ export const analyzeDomainPreview = createServerFn({ method: "POST" })
 
 /**
  * Authenticated analysis.
- * Consumes 1 credit (or unlimited for admins).
+ * Consumes the configured per-search credit cost (or unlimited for admins).
  */
 export const analyzeDomain = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
