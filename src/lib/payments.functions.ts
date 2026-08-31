@@ -178,7 +178,10 @@ export const verifyPayment = createServerFn({ method: "POST" })
         .maybeSingle();
       credits = settings?.signup_credits ?? null;
     }
-    if (credits == null) throw new Error("Credit settings are unavailable");
+    if (credits == null) {
+      throw new Error("Credit settings are unavailable");
+    }
+    const awardedCredits = credits;
 
     await supabaseAdmin
       .from("payment_orders")
@@ -198,17 +201,17 @@ export const verifyPayment = createServerFn({ method: "POST" })
     await supabaseAdmin
       .from("profiles")
       .update({
-        credits: (currentProfile?.credits ?? 0) + credits,
+        credits: (currentProfile?.credits ?? 0) + awardedCredits,
         status: "active",
       })
       .eq("user_id", context.userId);
 
     await supabaseAdmin.from("credit_ledger").insert({
       user_id: context.userId,
-      delta: credits,
+      delta: awardedCredits,
       reason: "registration_payment",
       metadata: { order_id: data.razorpay_order_id, payment_id: data.razorpay_payment_id },
     });
 
-    return { success: true, credits };
+    return { success: true, credits: awardedCredits };
   });
