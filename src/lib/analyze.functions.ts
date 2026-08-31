@@ -46,7 +46,7 @@ export const analyzeDomainPreview = createServerFn({ method: "POST" })
 
 /**
  * Authenticated analysis.
- * Consumes 1 credit (or unlimited for admins).
+ * Consumes the configured per-search credit cost (or unlimited for admins).
  */
 export const analyzeDomain = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -98,7 +98,14 @@ export const analyzeDomain = createServerFn({ method: "POST" })
     const roles = (rolesRes.data ?? []).map((r) => r.role as string);
     const isAdmin = roles.includes("admin");
 
-    const cost = settingsRes.data?.credits_per_search ?? 1;
+    if (settingsRes.error || !settingsRes.data) {
+      console.error("[Analyze] pricing settings query failed:", {
+        error: settingsRes.error,
+      });
+      throw new Error("Pricing settings are unavailable");
+    }
+
+    const cost = settingsRes.data.credits_per_search;
     const profile = profileRes.data;
 
     if (!isAdmin) {

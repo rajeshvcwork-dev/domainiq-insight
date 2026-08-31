@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import { Loader2, Gauge, CheckCircle2, CreditCard } from "lucide-react";
 
 import { getMyAccount, createRegistrationOrder, verifyPayment } from "@/lib/payments.functions";
+import { formatRupees } from "@/lib/pricing";
 
 export const Route = createFileRoute("/_authenticated/checkout")({
   head: () => ({
@@ -103,7 +104,10 @@ function CheckoutPage() {
   }
 
   const settings = account.data?.settings;
-  const rupees = settings ? (settings.registration_fee_paise / 100).toFixed(2) : "…";
+  const priceText = settings ? formatRupees(settings.registration_fee_paise) : "…";
+  const creditsText = settings ? settings.signup_credits.toLocaleString("en-IN") : "…";
+  const perSearchText = settings ? String(settings.credits_per_search) : "…";
+  const creditLabel = settings && settings.credits_per_search === 1 ? "credit" : "credits";
 
   return (
     <div className="min-h-screen bg-background">
@@ -124,7 +128,7 @@ function CheckoutPage() {
             <CreditCard className="h-4 w-4" /> Activate account
           </div>
           <h1 className="mt-2 font-display text-3xl font-semibold tracking-tight">
-            One payment. 500 domain reports.
+             One payment. {creditsText} domain reports.
           </h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Signed in as <span className="font-medium text-foreground">{account.data?.profile?.email}</span>
@@ -133,15 +137,15 @@ function CheckoutPage() {
           <div className="mt-8 rounded-xl border border-border bg-card/40 p-6">
             <div className="flex items-baseline justify-between">
               <span className="text-sm text-muted-foreground">Registration fee</span>
-              <span className="font-display text-3xl font-semibold">₹{rupees}</span>
+               <span className="font-display text-3xl font-semibold">{priceText}</span>
             </div>
             <div className="mt-3 flex items-baseline justify-between text-sm">
               <span className="text-muted-foreground">Credits granted</span>
-              <span className="font-semibold">{settings?.signup_credits ?? 500}</span>
+               <span className="font-semibold">{creditsText}</span>
             </div>
             <div className="mt-3 flex items-baseline justify-between text-sm">
               <span className="text-muted-foreground">Cost per domain analysis</span>
-              <span>{settings?.credits_per_search ?? 1} credit</span>
+               <span>{perSearchText} {creditLabel}</span>
             </div>
           </div>
 
@@ -159,7 +163,7 @@ function CheckoutPage() {
             disabled={busy}
             className="mt-8 flex w-full items-center justify-center gap-2 rounded-lg bg-gradient-brand px-4 py-3 text-sm font-semibold text-primary-foreground shadow-lg transition hover:opacity-95 disabled:opacity-50"
           >
-            {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : `Pay ₹${rupees} and activate`}
+             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : `Pay ${priceText} and activate`}
           </button>
 
           {error && (

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PageShell } from "@/components/site-chrome";
+import { usePublicPricing } from "@/lib/pricing";
 
 export const Route = createFileRoute("/terms")({
   head: () => ({
@@ -15,6 +16,9 @@ export const Route = createFileRoute("/terms")({
 });
 
 function TermsPage() {
+  const { perSearchText } = usePublicPricing();
+  const creditLabel = perSearchText === "1" ? "credit" : "credits";
+
   return (
     <PageShell>
       <article className="mx-auto max-w-3xl px-6 py-12 prose prose-invert prose-headings:font-display [&>h2]:mt-10 [&>h2]:border-t [&>h2]:border-border/60 [&>h2]:pt-8 [&>li]:leading-relaxed [&>ul]:space-y-2 [&>ol]:space-y-2">
@@ -39,7 +43,7 @@ function TermsPage() {
         <h2>2. Accounts &amp; Registration Fee</h2>
         <ul>
           <li>A one-time registration fee, as displayed on our pricing page at the time of purchase, grants your account the corresponding number of analysis credits.</li>
-          <li>Each domain analysis consumes 1 credit. Anonymous visitors receive 1 free preview.</li>
+           <li>Each domain analysis consumes {perSearchText} {creditLabel}. Anonymous visitors receive 1 free preview.</li>
           <li>You are responsible for keeping your login credentials confidential.</li>
           <li>You must be at least 18 years old to create an account.</li>
         </ul>
